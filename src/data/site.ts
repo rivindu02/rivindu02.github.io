@@ -26,7 +26,7 @@ export const experience = [
     points: [
       'Dynamic 3D scene-graph navigation for a Unitree Go2.',
       'I own object relations: geometric rules, relation updates between visits, and the 3RScan, Replica and Infinigen evaluations.',
-      'Navigation from the scene graph: an A* planner and ROS 2 waypoint follower as the first test, then scene_graph_nav, a C++ rclcpp node that turns scene-graph targets into Nav2 NavigateToPose goals, with tf2, stale-object resends, 17 gtests, a launch test and colcon CI.',
+      'Navigation from the scene graph: an A* planner and ROS 2 waypoint follower as the first test, then Nav2 driven by scene_graph_nav, a C++ rclcpp node that turns scene-graph targets into Nav2 NavigateToPose goals, with tf2, stale-object resends, 17 gtests, a launch test and colcon CI.',
       'Built the Isaac Sim Go2 testbed: ZED 2i and IMU sensors, tf2 frames, sim-time logging, a dynamic-object mover and remote access over Tailscale.',
     ],
   },

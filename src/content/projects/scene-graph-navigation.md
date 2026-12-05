@@ -1,7 +1,7 @@
 ---
 title: Scene-graph navigation with dynamic sensing
 result: Object relations for a robot's 3D scene graph. Geometry alone now finds the right support parent for 84.4% of 539 labelled objects, ahead of a learned 2D model.
-summary: Final-year project. A Unitree Go2 builds an open-vocabulary 3D scene graph from RGB-D video, keeps it current when people move things between visits, and navigates to objects named in plain language. Developed in Isaac Sim and now moving to the real Go2 with a Jetson, a ZED 2i and Nav2. My part is the relations between objects, their evaluation, and navigation from the graph.
+summary: Final-year project. A Unitree Go2 builds an open-vocabulary 3D scene graph from RGB-D video, keeps it current when people move things between visits, and navigates to objects named in plain language. Developed in Isaac Sim, now navigating with Nav2 and moving to the real Go2 with a Jetson and a ZED 2i. My part is the relations between objects, their evaluation, and navigation from the graph.
 category: robotics
 period: 2026 - present
 role: Object relations, relation updates and their evaluation; navigation from the scene graph to the Go2, including the C++ node that sends scene-graph targets to Nav2.
@@ -42,7 +42,7 @@ Everything below was built and tested in simulation and on recorded scans first.
 
 - **Platform:** Unitree Go2 with an NVIDIA Jetson on board, a ZED 2i RGB-D camera and the Go2's LiDAR, all on ROS 2 Humble.
 - **Sensing on hardware already works:** ZED 2i recordings captured on a Jetson have been mapped to a 1 cm voxel map and relocalised offline ([ZED 2i mapping check](/projects/zed-mapping)).
-- **Navigation moves to Nav2.** My A\* planner and waypoint follower (below) were the first end-to-end test. On the robot, the scene-graph target becomes a Nav2 goal, so localisation, costmaps, recovery behaviours and obstacle avoidance come from a stack built for them. The bridge between the two is my C++ node, [`scene_graph_nav`](#scene_graph_nav-the-c-bridge-to-nav2).
+- **Navigation now runs on Nav2.** My A\* planner and waypoint follower (below) were the first end-to-end test. The scene-graph target is now a Nav2 goal, so localisation, costmaps, recovery behaviours and obstacle avoidance come from a stack built for them. The bridge between the two is my C++ node, [`scene_graph_nav`](#scene_graph_nav-the-c-bridge-to-nav2).
 - **Final demonstration:** natural-language commands in a lab where objects are moved between runs, scored on task success rate and completion time against a static-map baseline.
 
 ## What I built
@@ -123,7 +123,7 @@ The follower is a ROS 2 (rclpy) node using DovSG's method: turn, then drive, wit
 | ---: | ---: | ---: | --- |
 | 15.4 m | 0.15 m | 1 m | Simulator ground truth |
 
-The pose source matters. The follower read the simulator's true pose, so this run tests the planner and the controller, not localisation. A drifting pose estimate would add its own error on top. On the real Go2 there is no true pose, which is one reason the next step is Nav2 with LiDAR localisation, and the same run repeated with estimated pose.
+The pose source matters. The follower read the simulator's true pose, so this run tests the planner and the controller, not localisation. A drifting pose estimate would add its own error on top. On the real Go2 there is no true pose, which is one reason navigation moved to Nav2 with LiDAR localisation.
 
 ![Plot of the planned A* waypoints and the path the Go2 walked to the forklift, ending at the stop point 1 m short of it](../../assets/p/fyp-nav-walked.png)
 
@@ -137,11 +137,11 @@ The pose source matters. The follower read the simulator's true pose, so this ru
 - Foxglove lagged 10 to 15 s behind, so I published lighter copies of the LiDAR and depth topics.
 - The simulated ZED cut away everything within 1 m, USD's default near plane, so I set it to 0.05 m.
 
-**Still open:** a map built from estimated depth missed an obstacle and the robot got stuck. That is what Nav2's local costmap, fed by live LiDAR, is for.
+**What this run exposed:** a map built from estimated depth missed an obstacle and the robot got stuck. Nav2's local costmap, fed by live LiDAR, now covers that case.
 
 ## scene_graph_nav: the C++ bridge to Nav2
 
-The A\* follower proved the loop; Nav2 replaces it. `scene_graph_nav` is the piece in between: a C++ rclcpp node that takes the object the task planner picked, from `task_plan.json` or a topic, and drives Nav2's `NavigateToPose` action to it. Scene updates come back on a second topic, so when the graph says the target went stale, moved or was removed, the node resends or cancels the goal.
+The A\* follower proved the loop; Nav2 has replaced it. `scene_graph_nav` is the piece in between: a C++ rclcpp node that takes the object the task planner picked, from `task_plan.json` or a topic, and drives Nav2's `NavigateToPose` action to it. Scene updates come back on a second topic, so when the graph says the target went stale, moved or was removed, the node resends or cancels the goal.
 
 - **Goals Nav2 can reach.** A scene-graph centroid sits inside its object, so planning straight to it fails. The goal stops `standoff_distance` (0.5 m) short on the robot-to-object line and faces the object.
 - **tf2 between map frames.** The scene graph has its own map frame; Nav2 plans in `map`. Each target carries its frame, and the node looks up the transform without blocking, retrying on a 100 ms tick until a send timeout.
@@ -174,7 +174,7 @@ if (robot) {
 | Stale tracker: small moves, stale, seen again, removed, rate limit | gtest | 9 |
 | Full node with launch_testing: first goal, resend after stale, cancel after removed, clean exit | launch_testing | 2 |
 
-GitHub Actions builds and tests both packages on every push with `ros-tooling/setup-ros` and `action-ros-ci` (`colcon build`, `colcon test`) on Humble. The first run passed in about 4 minutes. The next step is the node with Nav2 in Isaac Sim, then on the Go2.
+GitHub Actions builds and tests both packages on every push with `ros-tooling/setup-ros` and `action-ros-ci` (`colcon build`, `colcon test`) on Humble. The first run passed in about 4 minutes.
 
 The simulator itself, its remote setup and its environments are on the [Isaac Sim page](/projects/isaac-go2-ros2).
 
@@ -194,7 +194,7 @@ Mapping is offline today. These are the measured costs on the department server 
 
 - Check the local-top threshold on held-out scans. It was chosen from two values on the same 60 scans.
 - Raise recall for wall-mounted objects, the main source of grounding misses.
-- Run `scene_graph_nav` against real Nav2 in Isaac Sim, then on the Go2, and report path error with estimated pose.
+- Report path error and task success with Nav2 and estimated pose, against the ground-truth A\* run.
 - Show the full loop on the Go2: a relation-grounded goal, a stale object, a recheck.
 
 Team project. The perception and fusion pipeline, dynamic-update core and Infinigen tooling belong to my teammates; the relation rules, update rules, their evaluations, the navigation planner and follower, and `scene_graph_nav` are mine.

@@ -30,7 +30,7 @@ A Unitree Go2 quadruped in Isaac Sim, driven through ROS 2, used to test navigat
 - Upgrade to Isaac Sim 4.5 and Isaac Lab 2.1.
 - A simulated ZED 2i stereo camera and IMU with the physical camera's factory calibration, so models move from simulation to the real robot without retuning.
 - A* planning on an occupancy grid sliced from the 3D voxel map, with obstacles inflated by the robot radius.
-- A ROS 2 (rclpy) waypoint follower: rotate, then drive, with PID control on odometry, publishing to `/cmd_vel`. It was the first navigation test; the project is moving to Nav2.
+- A ROS 2 (rclpy) waypoint follower: rotate, then drive, with PID control on odometry, publishing to `/cmd_vel`. It was the first navigation test; the project now navigates with Nav2.
 - Static tf2 transforms for the base, LiDAR, ZED 2i camera and IMU frames, and `/clock` so every node runs with `use_sim_time`.
 - A synthetic dataset recorder for RGB-D sequences used by the perception pipeline. It joins streams by timestamp, because the simulator runs at a real-time factor of only 0.06 to 0.4.
 - An object mover for dynamic scenes: it moves boxes, pallets or the forklift on command, checks the new place with PhysX overlap tests, and logs before and after poses as ground truth for scene-graph updates.
