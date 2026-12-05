@@ -1,12 +1,12 @@
 ---
 title: Scene-graph navigation with dynamic sensing
 result: Object relations for a robot's 3D scene graph. Geometry alone now finds the right support parent for 84.4% of 539 labelled objects, ahead of a learned 2D model.
-summary: Final-year project. A Unitree Go2 builds an open-vocabulary 3D scene graph from RGB video, keeps it current when people move things between visits, and navigates to objects named in plain language. My part is the relations between objects and how they are evaluated.
+summary: Final-year project. A Unitree Go2 builds an open-vocabulary 3D scene graph from RGB-D video, keeps it current when people move things between visits, and navigates to objects named in plain language. Developed in Isaac Sim and now moving to the real Go2 with a Jetson, a ZED 2i and Nav2. My part is the relations between objects, their evaluation, and navigation from the graph.
 category: robotics
 period: 2026 - present
 role: Object relations, relation updates and their evaluation; navigation from the scene graph to the Go2 in Isaac Sim.
 team: Team of four, supervised by Dr. Peshala Jayasekara, University of Moratuwa
-stack: [Python, Open3D, PyTorch, ROS 2, Isaac Sim, Unitree Go2]
+stack: [Python, ROS 2 Humble, rclpy, tf2, Nav2, Open3D, PyTorch, Isaac Sim, Unitree Go2, NVIDIA Jetson]
 metrics:
   - value: 84.4%
     label: right support parent, geometry only (539 objects, 3DSSG)
@@ -34,6 +34,15 @@ A robot told to "go to the cup on the table" needs more than a list of object na
 
 Our pipeline turns RGB video into a 3D scene graph: monocular depth, DROID-SLAM poses, panoptic segmentation, open-vocabulary naming and multi-view fusion. When I joined the relations work, every edge in the graph came from one DoVSG-style rule set (`on`, `inside`, `belongs`, `next to`), and the task planner ignored relation types entirely.
 
+## From simulation to the real Go2
+
+Everything below was built and tested in simulation and on recorded scans first. The team is now moving it to the real robot:
+
+- **Platform:** Unitree Go2 with an NVIDIA Jetson on board, a ZED 2i RGB-D camera and the Go2's LiDAR, all on ROS 2 Humble.
+- **Sensing on hardware already works:** ZED 2i recordings captured on a Jetson have been mapped to a 1 cm voxel map and relocalised offline ([ZED 2i mapping check](/projects/zed-mapping)).
+- **Navigation moves to Nav2.** My A\* planner and waypoint follower (below) were the first end-to-end test. On the robot, the scene-graph target becomes a Nav2 goal, so localisation, costmaps, recovery behaviours and obstacle avoidance come from a stack built for them.
+- **Final demonstration:** natural-language commands in a lab where objects are moved between runs, scored on task success rate and completion time against a static-map baseline.
+
 ## What I built
 
 - **More relation types from geometry.** Wall anchors, `attached to`, `hanging on`, `above` and `leaning against`, all computed from 3D points in a gravity-aligned frame. Flat objects such as pictures and mirrors needed contact measured against the wall plane rather than mesh vertices.
@@ -44,6 +53,22 @@ Our pipeline turns RGB video into a 3D scene graph: monocular depth, DROID-SLAM 
 ![Diagram of the local-top support test, which measures the support's surface directly beneath the object](../../assets/p/diagram_local_top.png)
 
 *The local-top test. A headboard sets the bed's overall top, so the rule measures the surface under the pillow instead.*
+
+The core of it, from `scene_graph/builder/dovsg_relations.py`:
+
+```python
+def _local_top(other: dict, info: dict, max_penetration_m: float) -> float | None:
+    """`other`'s highest point under `info`'s footprint and not above its base +
+    max_penetration_m (a backrest beside a cushion does not count); None if it
+    has no point there."""
+    pts = other.get("points")
+    if pts is None or info.get("xy_cells") is None:
+        return None
+    sel = np.isin(other["xy_keys"], info["xy_cells"]) & (pts[:, 2] <= info["base_z"] + max_penetration_m)
+    return float(pts[sel, 2].max()) if sel.any() else None
+```
+
+Footprints are hashed into 3 cm XY cells, so the test is a set lookup rather than a mesh query. It only runs when the standard support test finds nothing, and `tests/unit/test_support_contact.py` covers the cases.
 
 ## How it was measured
 
@@ -72,9 +97,9 @@ When the graph holds the relation the user refers to, the right-object rate rise
 
 ![Infinigen scene before and after a group of objects is removed](../../assets/p/infinigen_group_remove.jpg)
 
-## Navigation from the scene graph
+## Navigation from the scene graph: the first test
 
-Task planning turns a command into a target point. Navigation has to get the Go2 there safely using only the map the pipeline already built. I wrote the planner as its own module, run like task planning once a scene is captured, and saved its output the same way every other stage does.
+Task planning turns a command into a target point. Navigation has to get the Go2 there safely using only the map the pipeline already built. Before moving to Nav2, I wrote a small planner as its own module to prove the loop end to end: run like task planning once a scene is captured, with its output saved the same way every other stage does.
 
 ![Planner architecture: the scene graph and its 3D map become a 2D occupancy grid; A* plans from the start position to the target from task_plan.json and outputs waypoints](../../assets/p/fyp-nav-planner.svg)
 
@@ -90,11 +115,13 @@ Task planning turns a command into a target point. Navigation has to get the Go2
 
 ![Execution loop: command, task planning with Gemini, A* planner, waypoints, waypoint follower, Go2 in Isaac Sim, with odometry fed back to the follower](../../assets/p/fyp-nav-exec.svg)
 
-The follower uses DovSG's method, turn then drive with PID, but reads the simulator's true pose every step so errors do not build up. For "go to the forklift", the robot walked the whole route with no teleoperation:
+The follower is a ROS 2 (rclpy) node using DovSG's method: turn, then drive, with PID, publishing `geometry_msgs/Twist` on `/cmd_vel`. Its controller has 8 pytest cases against a unicycle model with noise and the Go2's command dead-bands. For "go to the forklift", the robot walked the whole route with no teleoperation:
 
-| Walked | Mean distance from the planned path | Stop distance from the target |
-| ---: | ---: | ---: |
-| 15.4 m | 0.15 m | 1 m |
+| Walked | Mean distance from the planned path | Stop distance from the target | Pose source |
+| ---: | ---: | ---: | --- |
+| 15.4 m | 0.15 m | 1 m | Simulator ground truth |
+
+The pose source matters. The follower read the simulator's true pose, so this run tests the planner and the controller, not localisation. A drifting pose estimate would add its own error on top. On the real Go2 there is no true pose, which is one reason the next step is Nav2 with LiDAR localisation, and the same run repeated with estimated pose.
 
 ![Plot of the planned A* waypoints and the path the Go2 walked to the forklift, ending at the stop point 1 m short of it](../../assets/p/fyp-nav-walked.png)
 
@@ -106,15 +133,29 @@ The follower uses DovSG's method, turn then drive with PID, but reads the simula
 - It kept moving after the goal, so the follower sends stop commands at the end.
 - It stopped too close to the object, so it now stops 1 m away.
 - Foxglove lagged 10 to 15 s behind, so I published lighter copies of the LiDAR and depth topics.
+- The simulated ZED cut away everything within 1 m, USD's default near plane, so I set it to 0.05 m.
 
-**Still open:** a map built from estimated depth missed an obstacle and the robot got stuck, and the simulated depth camera discards everything within 1 m. Next is rebuilding the map with simulated depth and running navigation while the scene graph updates.
+**Still open:** a map built from estimated depth missed an obstacle and the robot got stuck. That is what Nav2's local costmap, fed by live LiDAR, is for.
 
 The simulator itself, its remote setup and its environments are on the [Isaac Sim page](/projects/isaac-go2-ros2).
+
+## Timing
+
+Mapping is offline today. These are the measured costs on the department server (Quadro RTX 5000), for 200-frame Replica scenes:
+
+| Stage | Time | Note |
+| --- | ---: | --- |
+| Whole scene graph, 8 Replica scenes | 10 to 64 min | Fusion is 85 to 95% of it; the team target is under 10 min |
+| Relations (my stage) | 0.2 to 1.5 min per scene | CPU, grows with object count |
+| Isaac Sim real-time factor | 0.06 to 0.4 | Depends on scene; all logs use `/clock` sim time |
+| Simulated sensor rates | 50 Hz odometry and tf2, 15 Hz LiDAR, 400 Hz IMU | Matches the ZED 2i IMU rate |
+| Remote visualisation lag | 10 to 15 s, then near live | After downsampled `*_viz` topics and a 2 MB Foxglove send buffer |
 
 ## What I would do next
 
 - Check the local-top threshold on held-out scans. It was chosen from two values on the same 60 scans.
 - Raise recall for wall-mounted objects, the main source of grounding misses.
+- Replace the A\* follower with Nav2 on the real Go2 and report path error with estimated pose.
 - Show the full loop on the Go2: a relation-grounded goal, a stale object, a recheck.
 
 Team project. The perception and fusion pipeline, dynamic-update core and Infinigen tooling belong to my teammates; the relation rules, update rules, their evaluations, and the navigation planner and follower are mine.

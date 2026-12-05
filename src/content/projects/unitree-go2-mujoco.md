@@ -5,7 +5,7 @@ summary: Fork of Unitree's MuJoCo simulator that adds the ROS 2 interface the up
 category: robotics
 period: 2026
 role: Solo fork
-stack: [C++, ROS 2 Humble, MuJoCo, KISS-ICP, RViz]
+stack: [C++, rclcpp, ROS 2 Humble, ament_cmake, MuJoCo, KISS-ICP, RViz]
 metrics:
   - value: "4,000"
     label: simulated LiDAR rays per scan
@@ -27,7 +27,8 @@ Unitree's MuJoCo simulator speaks the Unitree SDK, not ROS 2. That makes it a go
 
 - `geometry_msgs/Twist` on `/cmd_vel` for teleoperation.
 - A simulated 4,000-ray LiDAR published as `sensor_msgs/PointCloud2` on `/lidar_points`.
-- IMU orientation on `/imu/data` and simulation time on `/clock`, so downstream nodes run on sim time.
+- IMU orientation on `/imu/data` and simulation time on `/clock`, so downstream nodes run on sim time. Every message is stamped from `mjData->time`, not the wall clock.
+- The bridge is an `rclcpp` node built into the simulator with `ament_cmake`, stepped from the physics loop rather than from its own timer, so sensor data never runs ahead of physics.
 - A launch file, `custom_kiss.launch.py`, that starts KISS-ICP odometry and mapping with simulated time enabled.
 
 

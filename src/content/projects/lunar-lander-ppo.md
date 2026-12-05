@@ -2,7 +2,7 @@
 title: Lunar Lander PPO with reward shaping
 result: Potential-based tilt shaping raised mean held-out return from 217.06 to 251.62 over three seeds, without speeding up learning.
 summary: CPU-trained PPO for Gymnasium LunarLander-v3, compared with random actions and with a shaped reward under equal training budgets.
-category: perception
+category: robotics
 period: 2026
 role: Solo project
 stack: [PPO, Gymnasium, Python]
