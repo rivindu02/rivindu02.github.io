@@ -13,8 +13,8 @@ metrics:
   - value: 160x
     label: INA333 instrumentation amplifier gain
 repo: https://github.com/Pixie-bots/Torque-Sensor
-cover: ../../assets/p/torque-dashboard.jpg
-coverAlt: The torque sensor dashboard plotting a live torque reading received over BLE, with threshold and export controls.
+cover: ../../assets/p/torque-inside.jpg
+coverAlt: Inside the torque sensor housing. The shaft runs between two bearings and couplers, with the receiver coil, the signal board wrapped around the shaft, and a second board on the housing wall.
 coursework: true
 order: 16
 ---
