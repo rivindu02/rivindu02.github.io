@@ -51,7 +51,7 @@ npm run build      # astro check, then build to dist/
 
 - `astro check` and a full build
 - link check with lychee
-- Lighthouse CI, failing below 95 in performance, accessibility, best practices or SEO
+- Lighthouse CI (median of 3 runs), failing below 90 in performance or below 95 in accessibility, best practices or SEO
 - axe accessibility scan of the main pages
 
 `.github/workflows/deploy.yml` publishes `main` to GitHub Pages.
