@@ -1,0 +1,24 @@
+---
+interface Props {
+  name: string;
+  alt: string;
+  webm?: boolean;
+  eager?: boolean;
+  class?: string;
+}
+const { name, alt, webm = true, eager = false, class: cls } = Astro.props;
+---
+
+<video
+  class={cls}
+  data-loop
+  muted
+  loop
+  playsinline
+  preload={eager ? 'auto' : 'none'}
+  poster={`/media/${name}-poster.jpg`}
+  aria-label={alt}
+>
+  {webm && <source src={`/media/${name}.webm`} type="video/webm" />}
+  <source src={`/media/${name}.mp4`} type="video/mp4" />
+</video>

@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import VideoLoop from './VideoLoop.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  sizes?: string;
+  eager?: boolean;
+}
+const { project, sizes = '(min-width: 900px) 50vw, 100vw', eager = false } = Astro.props;
+const { cover, coverAlt, video, title } = project.data;
+---
+
+<div class="media">
+  {
+    video ? (
+      <VideoLoop name={video.name} alt={video.alt} webm={video.webm} eager={eager} />
+    ) : cover && cover.format === 'svg' ? (
+      <img src={cover.src} alt={coverAlt ?? title} width={cover.width} height={cover.height} loading={eager ? 'eager' : 'lazy'} />
+    ) : cover ? (
+      <Image
+        src={cover}
+        alt={coverAlt ?? title}
+        widths={[480, 800, 1200]}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+      />
+    ) : (
+      <div class="placeholder" aria-hidden="true">
+        <span class="mono">{project.data.stack.slice(0, 3).join(' / ')}</span>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .media :global(img),
+  .media :global(video) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--muted);
+    font-size: 0.85rem;
+    background:
+      radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 55%),
+      var(--surface-2);
+  }
+</style>

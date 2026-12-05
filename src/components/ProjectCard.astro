@@ -1,0 +1,75 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Media from './Media.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  size?: 'large' | 'small';
+}
+const { project, size = 'small' } = Astro.props;
+const { title, result, stack, team } = project.data;
+---
+
+<article class:list={['card', 'reveal', size]}>
+  <Media project={project} sizes={size === 'large' ? '(min-width: 900px) 58vw, 100vw' : '(min-width: 900px) 40vw, 100vw'} />
+  <div class="body">
+    <h3>
+      <a href={`/projects/${project.id}`}>{title}</a>
+    </h3>
+    <p class="result">{result}</p>
+    <ul class="chips" aria-label="Stack">
+      {stack.slice(0, 4).map((s) => <li>{s}</li>)}
+      {team && <li>Team</li>}
+    </ul>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .card :global(.media) {
+    transition: border-color 0.25s var(--ease);
+  }
+
+  .card :global(.media img) {
+    transition: transform 0.6s var(--ease);
+  }
+
+  .card:hover :global(.media) {
+    border-color: var(--muted);
+  }
+
+  .card:hover :global(.media img) {
+    transform: scale(1.025);
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  /* Whole card is clickable through the title link. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .body {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .result {
+    color: var(--muted);
+    max-width: 52ch;
+  }
+
+  .large h3 {
+    font-size: 1.45rem;
+  }
+</style>
