@@ -313,6 +313,22 @@ p {
   border-radius: 4px;
 }
 
+/* Shiki sets a dark background on the pre; the inline-code chip must not
+   paint over it, or light tokens land on a light background. */
+.prose pre {
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.prose pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+}
+
 .prose blockquote {
   margin-left: 0;
   padding-left: 1rem;
