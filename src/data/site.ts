@@ -45,7 +45,7 @@ export const experience = [
 export const skills = [
   {
     group: 'Robotics',
-    items: ['ROS 2 Humble', 'rclcpp', 'rclpy', 'tf2', 'Nav2', 'URDF / xacro', 'colcon', 'Isaac Sim', 'MuJoCo', 'Gazebo', 'EKF / SLAM', 'KISS-ICP', 'RTAB-Map', 'Foxglove'],
+    items: ['ROS 2 Humble (rclcpp, rclpy, tf2)', 'Isaac Sim', 'MuJoCo', 'Gazebo', 'EKF / SLAM', 'KISS-ICP', 'RTAB-Map', 'URDF / xacro'],
   },
   {
     group: 'Perception and ML',
@@ -57,6 +57,6 @@ export const skills = [
   },
   {
     group: 'Software and infra',
-    items: ['C++', 'Python', 'TypeScript', 'Java', 'pytest', 'Docker', 'Kubernetes', 'Terraform', 'AWS', 'GitHub Actions', 'Linux'],
+    items: ['C++', 'Python', 'TypeScript', 'Java', 'Docker', 'Kubernetes', 'AWS', 'Terraform', 'GitHub Actions', 'Linux'],
   },
 ];

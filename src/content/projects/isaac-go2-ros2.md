@@ -14,10 +14,8 @@ metrics:
   - value: 18 tests
     label: pytest cases for the waypoint follower and object mover
 repo: https://github.com/rivindu02/isaac-go2-ros2
-video:
-  name: isaac-demo1
-  alt: Unitree Go2 walking through an Isaac Sim environment under ROS 2 control.
-  webm: false
+cover: ../../assets/p/fyp-nav-warehouse-map.jpg
+coverAlt: Left, the Go2's ZED 2i view in the Isaac Sim warehouse. Right, the 5 cm voxel map built from the run, 448,472 occupied voxels.
 featured: true
 partOf: scene-graph-navigation
 order: 6
@@ -25,7 +23,7 @@ order: 6
 
 ## What it is
 
-A Unitree Go2 quadruped in Isaac Sim, driven through ROS 2, used to test navigation for the scene-graph project before running on the real robot. It builds on [Zhefan Xu's isaac-go2-ros2](https://github.com/Zhefan-Xu/isaac-go2-ros2).
+A Unitree Go2 quadruped in Isaac Sim, driven through ROS 2, used to test navigation for the scene-graph project before running on the real robot. It builds on [Zhefan Xu's isaac-go2-ros2](https://github.com/Zhefan-Xu/isaac-go2-ros2). The clip at the end of this page is that project's demo; my own runs are the mapping above and the navigation results on the [project page](/projects/scene-graph-navigation).
 
 ## What I added
 
@@ -57,6 +55,6 @@ Isaac Sim needs far more GPU than a laptop has. It runs headless in Docker on th
 - **Warehouse and office:** the stock scenes, now loading offline, used for the navigation runs on the [project page](/projects/scene-graph-navigation).
 - **3RScan:** I converted real-world `.obj` RGB-D scans to `.usd` and generated collision geometry so the Go2 walks on the scanned floors instead of falling through them. Without bounding boxes in tight hallways, the scans' jagged edges and missing ceilings made walking and visuals poor, so the next step is the more complete Replica scenes.
 
-<video data-loop muted loop playsinline preload="none" poster="/media/isaac-demo2-poster.jpg" aria-label="Second Go2 Isaac Sim demonstration">
+<video data-loop muted loop playsinline preload="none" poster="/media/isaac-demo2-poster.jpg" aria-label="Upstream demo from Zhefan Xu's isaac-go2-ros2: a second Go2 run in Isaac Sim">
   <source src="/media/isaac-demo2.mp4" type="video/mp4" />
 </video>
