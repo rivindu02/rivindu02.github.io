@@ -34,9 +34,9 @@ export const experience = [
     role: 'Software engineering intern',
     period: 'Nov 2025 - May 2026',
     points: [
-      'Backend services in TypeScript and Java on a live production fintech platform, in a reviewed PR workflow with end-to-end tests.',
-      'Containerised and deployed services with Docker, Podman and Kubernetes on AWS (EC2, ECS Fargate, Lambda).',
-      'Moved authentication from Auth0 to self-hosted Keycloak, from realm migration to the API Gateway authorizer and frontend OIDC flow.',
+      'Backend work in TypeScript and Java on a production fintech platform, in a reviewed pull-request workflow.',
+      'Built single-process and Hazelcast-clustered Vert.x service prototypes with event-bus service proxies, and compared their latency and throughput.',
+      'Added Keycloak OIDC login to an Auth0-backed frontend and validated the redirect and token flow.',
     ],
   },
 ];
@@ -56,7 +56,7 @@ export const skills = [
   },
   {
     group: 'Software and infra',
-    items: ['Python', 'C++', 'TypeScript', 'Docker', 'Kubernetes', 'Terraform', 'AWS', 'Linux'],
+    items: ['Python', 'C++', 'TypeScript', 'Docker', 'Terraform', 'Ansible', 'AWS', 'Linux'],
   },
 ];
 
