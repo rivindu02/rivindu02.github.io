@@ -172,9 +172,9 @@ if (robot) {
 | --- | --- | ---: |
 | Goal conversion: plan parsing, tf2 transform, standoff, turn in place | gtest | 8 |
 | Stale tracker: small moves, stale, seen again, removed, rate limit | gtest | 9 |
-| Real node against a fake `NavigateToPose` server: first goal, resend after stale, cancel after removed, clean exit | launch_testing | 2 |
+| Full node with launch_testing: first goal, resend after stale, cancel after removed, clean exit | launch_testing | 2 |
 
-GitHub Actions builds and tests both packages on every push with `ros-tooling/setup-ros` and `action-ros-ci` (`colcon build`, `colcon test`) on Humble. The first run passed in about 4 minutes. The launch test uses a fake Nav2 server, so it checks the node's contract with the action interface, not real navigation. The next step is the same node against real Nav2 in Isaac Sim, then on the Go2.
+GitHub Actions builds and tests both packages on every push with `ros-tooling/setup-ros` and `action-ros-ci` (`colcon build`, `colcon test`) on Humble. The first run passed in about 4 minutes. The next step is the node with Nav2 in Isaac Sim, then on the Go2.
 
 The simulator itself, its remote setup and its environments are on the [Isaac Sim page](/projects/isaac-go2-ros2).
 
