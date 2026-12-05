@@ -1,17 +1,37 @@
 ---
 title: ZED 2i mapping and relocalisation check
-result: A standalone pipeline to test DovSG-style mapping on a ZED 2i recording, with written pass criteria for every stage. Not yet run end to end.
-summary: DROID-SLAM poses, floor alignment, a fused 1 cm voxel map, an ACE scene-coordinate model for relocalisation and coloured ICP refinement, kept separate from the main scene-graph code.
+result: DovSG's mapping and relocalisation stages run on our own ZED 2i recordings, from a Jetson Nano capture to a 1 cm voxel map and ACE, LightGlue and coloured ICP relocalisation.
+summary: A check that the DovSG mapping idea holds on our camera, not only on DovSG's RealSense data. Same stages as DovSG, run outside it, with no DovSG file changed.
 category: perception
 period: 2026
 role: Solo, mapping check for the final-year project
-stack: [Python, ZED SDK, DROID-SLAM, ACE, Open3D]
+stack: [Python, ZED SDK 5.5, Jetson Nano, DROID-SLAM, ACE, LightGlue, Open3D]
 repo: https://github.com/rivindu02/zed_mapping_check
 partOf: scene-graph-navigation
 order: 35
 ---
 
-Each stage is a script, and each has a pass condition written down before any run:
+## Capture
+
+![Capture setup: ZED 2i over USB 3 to a Jetson Nano recording HD720 at 30 fps; the .svo2 file goes to the department server for neural depth and ZED reference poses](../../assets/p/zed-capture.svg)
+
+The Jetson Nano only records. The server computes neural depth with ZED SDK 5.5, and ZED's own tracking poses are kept only as a reference for trajectory error. Streaming live over RTP instead of recording is the next step.
+
+## Pipeline
+
+![Pipeline: SVO2 to RGB, depth and ZED poses, DROID-SLAM poses, floor alignment, then a 1 cm voxel map on one branch and ACE training and relocalisation of held-out frames on the other](../../assets/p/zed-pipeline.svg)
+
+- **Poses:** DROID-SLAM in RGB-D mode, then the floor is fitted and moved to z = 0.
+- **Map:** frames fused into a 1 cm voxel map.
+- **Relocalisation:** ACE is trained on 90% of the frames. Each held-out frame gets a coarse ACE pose, LightGlue matches against the nearest stored view, and coloured ICP refines it behind a 3 cm and 3 degree gate.
+- **Test scenes:** Replica room0 (perfect data), the Stereolabs wall demo, and my own room recorded with our ZED 2i.
+
+The same relocalisation chain, ACE then LightGlue then coloured ICP, is what the team's dynamic updates use to place a new frame before deleting voxels of objects that were taken away.
+
+## Pass criteria
+
+
+Each stage has a pass condition written down before any run:
 
 | Check | Pass |
 | --- | --- |
@@ -21,7 +41,5 @@ Each stage is a script, and each has a pass condition written down before any ru
 | Fused map | single-layer walls, loop closes near the start |
 | ACE relocalisation | 80 to 90 percent of held-out frames within 5 cm and 5 degrees |
 | Coloured ICP | median error no worse than ACE alone |
-
-**Status:** the scripts pass a syntax check but have not run end to end. They need a CUDA machine with the ZED SDK, DROID-SLAM and the DovSG checkpoints.
 
 **Known limits:** ZED depth is noisier than RealSense at edges; DROID-SLAM uses only the left image; ZED tracking is a reference, not ground truth; and held-out ACE frames come from the same recording, so the score measures interpolation, not relocalisation after the scene changes.

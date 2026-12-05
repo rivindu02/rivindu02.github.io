@@ -11,11 +11,11 @@ const featured = all.filter((p) => p.data.featured);
 const [flagship, ...selected] = featured;
 const more = all.filter((p) => !p.data.featured);
 
-const measured = [
-  { value: '0.238 m', label: 'EKF-SLAM trajectory error, against 3.233 m for wheel odometry', href: '/projects/ekf-slam' },
-  { value: '84.4%', label: 'right support parent from geometry alone, on 539 human-labelled objects', href: '/projects/scene-graph-navigation' },
-  { value: '4,000', label: 'ray simulated LiDAR bridged from MuJoCo to ROS 2 at 10 Hz', href: '/projects/unitree-go2-mujoco' },
-  { value: '4th', label: 'place, university category, Sri Lanka Robot Challenge 2025', href: '/projects/slrc-2025' },
+const interests = [
+  { area: '3D scene graphs', text: 'Open-vocabulary maps of objects and their relations that stay correct when the world changes.', href: '/projects/scene-graph-navigation' },
+  { area: 'SLAM and state estimation', text: 'EKF, LiDAR odometry and visual SLAM, measured against ground truth.', href: '/projects?area=robotics' },
+  { area: 'Legged robot autonomy', text: 'Unitree Go2 with ROS 2, simulated in Isaac Sim and MuJoCo.', href: '/projects/isaac-go2-ros2' },
+  { area: 'Embedded systems', text: 'STM32 and ESP32 firmware, custom PCBs and wireless sensors.', href: '/projects?area=embedded' },
 ];
 ---
 
@@ -34,18 +34,17 @@ const measured = [
     </div>
     <figure class="hero-media">
       <VideoLoop name="ekf-mapping" alt="EKF-SLAM run: the landmark map grows as landmarks are seen and revisits correct the trajectory." webm={false} eager />
-      <figcaption class="caption">EKF-SLAM: landmarks found, then revisited to correct drift.</figcaption>
     </figure>
   </section>
 
-  <section class="wrap measured" aria-label="Results">
+  <section class="wrap measured" aria-label="Interests">
     <ul>
       {
-        measured.map((m) => (
+        interests.map((m) => (
           <li class="reveal">
             <a href={m.href}>
-              <span class="mono value">{m.value}</span>
-              <span class="what">{m.label}</span>
+              <span class="area">{m.area}</span>
+              <span class="what">{m.text}</span>
             </a>
           </li>
         ))
@@ -224,11 +223,11 @@ const measured = [
     color: inherit;
   }
 
-  .value {
-    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  .area {
+    font-size: 1.15rem;
     font-weight: 600;
     color: var(--accent);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
 
   .what {

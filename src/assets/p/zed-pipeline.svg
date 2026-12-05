@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-labelledby="t d">
+  <title id="t">Mapping and relocalisation pipeline</title>
+  <desc id="d">SVO2 is decoded into RGB, depth and ZED poses. DROID-SLAM estimates camera poses, then the floor is aligned to z equals zero. One branch fuses a 1 cm voxel map. The other trains ACE on 90 percent of frames and relocalises the held-out frames with ACE, then LightGlue, then coloured ICP, accepted within 3 cm and 3 degrees.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2a93b"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9ba3ae"/></marker>
+  </defs>
+  <rect width="1280" height="640" fill="#13161b"/>
+  <g font-family="JetBrains Mono, ui-monospace, monospace">
+    <rect x="40" y="250" width="150" height="90" rx="8" fill="#191d23" stroke="#3a404a" stroke-width="2"/>
+    <text x="115.0" y="302" text-anchor="middle" font-size="20" fill="#e7e9ec" font-weight="700">SVO2</text>
+    <rect x="250" y="230" width="220" height="130" rx="8" fill="#191d23" stroke="#3a404a" stroke-width="2"/>
+    <text x="360.0" y="288" text-anchor="middle" font-size="20" fill="#e7e9ec" font-weight="700">RGB + depth</text>
+    <text x="360.0" y="316" text-anchor="middle" font-size="17" fill="#9ba3ae">+ ZED poses</text>
+    <rect x="530" y="230" width="220" height="130" rx="8" fill="#191d23" stroke="#3a404a" stroke-width="2"/>
+    <text x="640.0" y="288" text-anchor="middle" font-size="20" fill="#e7e9ec" font-weight="700">DROID-SLAM</text>
+    <text x="640.0" y="316" text-anchor="middle" font-size="17" fill="#9ba3ae">camera poses</text>
+    <rect x="810" y="230" width="200" height="130" rx="8" fill="#191d23" stroke="#3a404a" stroke-width="2"/>
+    <text x="910.0" y="288" text-anchor="middle" font-size="20" fill="#e7e9ec" font-weight="700">Floor align</text>
+    <text x="910.0" y="316" text-anchor="middle" font-size="17" fill="#9ba3ae">z = 0</text>
+    <rect x="1060" y="60" width="190" height="110" rx="8" fill="none" stroke="#f2a93b" stroke-width="2"/>
+    <text x="1155.0" y="108" text-anchor="middle" font-size="20" fill="#e7e9ec">1 cm</text>
+    <text x="1155.0" y="136" text-anchor="middle" font-size="17" fill="#9ba3ae">voxel map</text>
+    <rect x="1060" y="420" width="190" height="130" rx="8" fill="#191d23" stroke="#3a404a" stroke-width="2"/>
+    <text x="1155.0" y="465" text-anchor="middle" font-size="20" fill="#e7e9ec" font-weight="700">Train ACE</text>
+    <text x="1155.0" y="492" text-anchor="middle" font-size="17" fill="#9ba3ae">on 90% of</text>
+    <text x="1155.0" y="519" text-anchor="middle" font-size="17" fill="#9ba3ae">frames</text>
+    <path d="M190 295 L246 295" stroke="#f2a93b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+    <path d="M470 295 L526 295" stroke="#f2a93b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+    <path d="M750 295 L806 295" stroke="#f2a93b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+    <path d="M1010 260 L1155 174" stroke="#f2a93b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+    <path d="M1010 330 L1155 416" stroke="#f2a93b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+    <text x="640" y="470" text-anchor="middle" font-size="18" fill="#e7e9ec" font-weight="700">Relocalise held-out frames</text>
+    <rect x="220" y="500" width="200" height="80" rx="8" fill="#191d23" stroke="#3a404a" stroke-width="2"/>
+    <text x="320.0" y="534" text-anchor="middle" font-size="20" fill="#e7e9ec" font-weight="700">ACE</text>
+    <text x="320.0" y="560" text-anchor="middle" font-size="17" fill="#9ba3ae">coarse pose</text>
+    <rect x="470" y="500" width="200" height="80" rx="8" fill="#191d23" stroke="#3a404a" stroke-width="2"/>
+    <text x="570.0" y="534" text-anchor="middle" font-size="20" fill="#e7e9ec" font-weight="700">LightGlue</text>
+    <text x="570.0" y="560" text-anchor="middle" font-size="17" fill="#9ba3ae">matches</text>
+    <rect x="720" y="500" width="220" height="80" rx="8" fill="none" stroke="#f2a93b" stroke-width="2"/>
+    <text x="830.0" y="534" text-anchor="middle" font-size="20" fill="#e7e9ec">Coloured ICP</text>
+    <text x="830.0" y="560" text-anchor="middle" font-size="17" fill="#9ba3ae">3 cm / 3° gate</text>
+    <path d="M1060 485 L990 485 L990 610 L320 610 L320 584" stroke="#9ba3ae" stroke-width="2.5" fill="none" marker-end="url(#g)"/>
+    <path d="M420 540 L466 540" stroke="#f2a93b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+    <path d="M670 540 L716 540" stroke="#f2a93b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+  </g>
+</svg>

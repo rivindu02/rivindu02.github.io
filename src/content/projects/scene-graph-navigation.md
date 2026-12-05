@@ -4,7 +4,7 @@ result: Object relations for a robot's 3D scene graph. Geometry alone now finds 
 summary: Final-year project. A Unitree Go2 builds an open-vocabulary 3D scene graph from RGB video, keeps it current when people move things between visits, and navigates to objects named in plain language. My part is the relations between objects and how they are evaluated.
 category: robotics
 period: 2026 - present
-role: Object relations, relation updates and their evaluation. Earlier, the Isaac Sim Go2 testbed and waypoint following.
+role: Object relations, relation updates and their evaluation; navigation from the scene graph to the Go2 in Isaac Sim.
 team: Team of four, supervised by Dr. Peshala Jayasekara, University of Moratuwa
 stack: [Python, Open3D, PyTorch, ROS 2, Isaac Sim, Unitree Go2]
 metrics:
@@ -20,6 +20,8 @@ links:
     href: https://github.com/Scene-Graph-Navigation-Dynamic-Sensing/Scene-Graph-Generation
   - label: Task planning
     href: https://github.com/Scene-Graph-Navigation-Dynamic-Sensing/Task-Planning
+  - label: Weekly progress slides
+    href: https://drive.google.com/drive/folders/1jU2zZIUqDKuFvfQnBfMztlfEsAZtqVWy
 cover: ../../assets/p/graph_overlay.jpg
 coverAlt: Living room rendered in simulation with scene-graph object labels such as sofa, desk, monitor and lamp, and relation edges drawn between them.
 featured: true
@@ -70,10 +72,49 @@ When the graph holds the relation the user refers to, the right-object rate rise
 
 ![Infinigen scene before and after a group of objects is removed](../../assets/p/infinigen_group_remove.jpg)
 
+## Navigation from the scene graph
+
+Task planning turns a command into a target point. Navigation has to get the Go2 there safely using only the map the pipeline already built. I wrote the planner as its own module, run like task planning once a scene is captured, and saved its output the same way every other stage does.
+
+![Planner architecture: the scene graph and its 3D map become a 2D occupancy grid; A* plans from the start position to the target from task_plan.json and outputs waypoints](../../assets/p/fyp-nav-planner.svg)
+
+- **Occupancy grid:** slice the 3D voxel map at robot height and inflate obstacles by the robot radius.
+- **A\* search:** plan from the start to the target, then simplify the raw path into a few waypoints with heading.
+- **Output:** a waypoint list and a visualisation image, saved with the scene.
+
+![Warehouse scene in Isaac Sim beside the voxel map built from it, 448,472 occupied voxels at 5 cm](../../assets/p/fyp-nav-warehouse-map.jpg)
+
+*Left, the Isaac Sim warehouse the robot records. Right, the voxel map the planner slices into a grid.*
+
+### Running it on the Go2 in Isaac Sim
+
+![Execution loop: command, task planning with Gemini, A* planner, waypoints, waypoint follower, Go2 in Isaac Sim, with odometry fed back to the follower](../../assets/p/fyp-nav-exec.svg)
+
+The follower uses DovSG's method, turn then drive with PID, but reads the simulator's true pose every step so errors do not build up. For "go to the forklift", the robot walked the whole route with no teleoperation:
+
+| Walked | Mean distance from the planned path | Stop distance from the target |
+| ---: | ---: | ---: |
+| 15.4 m | 0.15 m | 1 m |
+
+![Plot of the planned A* waypoints and the path the Go2 walked to the forklift, ending at the stop point 1 m short of it](../../assets/p/fyp-nav-walked.png)
+
+*Blue: planned A\* path. Orange: the path the Go2 walked. Green star: stop point. Red: the forklift.*
+
+**What I fixed on the way**
+
+- The robot ignored small commands, so the follower now enforces a minimum of 0.2 m/s and 0.4 rad/s.
+- It kept moving after the goal, so the follower sends stop commands at the end.
+- It stopped too close to the object, so it now stops 1 m away.
+- Foxglove lagged 10 to 15 s behind, so I published lighter copies of the LiDAR and depth topics.
+
+**Still open:** a map built from estimated depth missed an obstacle and the robot got stuck, and the simulated depth camera discards everything within 1 m. Next is rebuilding the map with simulated depth and running navigation while the scene graph updates.
+
+The simulator itself, its remote setup and its environments are on the [Isaac Sim page](/projects/isaac-go2-ros2).
+
 ## What I would do next
 
 - Check the local-top threshold on held-out scans. It was chosen from two values on the same 60 scans.
 - Raise recall for wall-mounted objects, the main source of grounding misses.
 - Show the full loop on the Go2: a relation-grounded goal, a stale object, a recheck.
 
-Team project. The perception and fusion pipeline, dynamic-update core and Infinigen tooling belong to my teammates; the relation rules, update rules and the evaluations above are mine.
+Team project. The perception and fusion pipeline, dynamic-update core and Infinigen tooling belong to my teammates; the relation rules, update rules, their evaluations, and the navigation planner and follower are mine.
