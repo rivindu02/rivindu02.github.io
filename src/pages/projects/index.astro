@@ -1,0 +1,130 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { categories, site } from '../../data/site';
+
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const counts = Object.fromEntries(
+  Object.keys(categories).map((k) => [k, all.filter((p) => p.data.category === k).length]),
+);
+---
+
+<Base title="Projects" description="Robotics, perception, embedded and cloud projects by Rivindu Kumarage, each with its measured results and code.">
+  <section class="wrap head">
+    <h1>Projects</h1>
+    <p class="lede">Each one links to its code. Numbers come from the project's own recorded runs.</p>
+    <div class="filters" role="group" aria-label="Filter by area">
+      <button type="button" data-filter="all" aria-pressed="true">All <span class="mono">{all.length}</span></button>
+      {
+        Object.entries(categories).map(([key, label]) => (
+          <button type="button" data-filter={key} aria-pressed="false">
+            {label} <span class="mono">{counts[key]}</span>
+          </button>
+        ))
+      }
+    </div>
+  </section>
+
+  <h2 class="sr-only">Project list</h2>
+  <section class="wrap list" aria-live="polite">
+    {
+      all.map((p) => (
+        <div class="item" data-cat={p.data.category}>
+          <ProjectCard project={p} />
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="wrap rest">
+    <p class="muted">
+      Coursework, IoT builds and older experiments are on
+      <a href={`${site.github}?tab=repositories`}>GitHub</a>.
+    </p>
+  </section>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLElement>('.item');
+  const apply = (f: string) => {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+    items.forEach((i) => (i.hidden = f !== 'all' && i.dataset.cat !== f));
+    const url = new URL(location.href);
+    if (f === 'all') url.searchParams.delete('area');
+    else url.searchParams.set('area', f);
+    history.replaceState(null, '', url);
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter ?? 'all')));
+  const initial = new URLSearchParams(location.search).get('area');
+  if (initial && [...buttons].some((b) => b.dataset.filter === initial)) apply(initial);
+</script>
+
+<style>
+  .head {
+    display: grid;
+    gap: 1rem;
+    padding-block: clamp(3rem, 6vw, 4.5rem) 2.5rem;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .filters button {
+    font: inherit;
+    font-size: 0.92rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .filters button:hover {
+    color: var(--text);
+  }
+
+  .filters button[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .filters .mono {
+    font-size: 0.78rem;
+    opacity: 0.8;
+    margin-left: 0.2rem;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem 2rem;
+  }
+
+  .item[hidden] {
+    display: none;
+  }
+
+  .rest {
+    padding-block: 4rem 1rem;
+  }
+
+  @media (max-width: 960px) {
+    .list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

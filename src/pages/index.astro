@@ -1,0 +1,461 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import VideoLoop from '../components/VideoLoop.astro';
+import { site, experience, skills, categories } from '../data/site';
+
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featured = all.filter((p) => p.data.featured);
+const [flagship, ...selected] = featured;
+const more = all.filter((p) => !p.data.featured);
+
+const measured = [
+  { value: '0.238 m', label: 'EKF-SLAM trajectory error, against 3.233 m for wheel odometry', href: '/projects/ekf-slam' },
+  { value: '84.4%', label: 'right support parent from geometry alone, on 539 human-labelled objects', href: '/projects/scene-graph-navigation' },
+  { value: '4,000', label: 'ray simulated LiDAR bridged from MuJoCo to ROS 2 at 10 Hz', href: '/projects/unitree-go2-mujoco' },
+  { value: '4th', label: 'place, university category, Sri Lanka Robot Challenge 2025', href: '/projects/slrc-2025' },
+];
+---
+
+<Base>
+  <section class="hero wrap">
+    <div class="hero-text">
+      <p class="label">{site.fullName}</p>
+      <h1>Robotics software for perception, mapping and navigation.</h1>
+      <p class="lede">
+        Electronic and Telecommunication Engineering at the University of Moratuwa. I work on ROS 2, SLAM and 3D scene graphs for legged robots.
+      </p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="/projects">See projects</a>
+        <a class="btn" href={site.cv}>Download CV</a>
+      </div>
+    </div>
+    <figure class="hero-media">
+      <VideoLoop name="ekf-mapping" alt="EKF-SLAM run: the landmark map grows as landmarks are seen and revisits correct the trajectory." webm={false} eager />
+      <figcaption class="caption">EKF-SLAM: landmarks found, then revisited to correct drift.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap measured" aria-label="Results">
+    <ul>
+      {
+        measured.map((m) => (
+          <li class="reveal">
+            <a href={m.href}>
+              <span class="mono value">{m.value}</span>
+              <span class="what">{m.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {
+    flagship && (
+      <section class="wrap section flagship" aria-labelledby="flagship-title">
+        <div class="flag-media reveal">
+          {flagship.data.cover && (
+            <Image
+              src={flagship.data.cover}
+              alt={flagship.data.coverAlt ?? ''}
+              widths={[640, 960, 1400]}
+              sizes="(min-width: 960px) 60vw, 100vw"
+            />
+          )}
+        </div>
+        <div class="flag-text reveal">
+          <p class="label">Final-year project, ongoing</p>
+          <h2 id="flagship-title">{flagship.data.title}</h2>
+          <p class="muted">{flagship.data.summary}</p>
+          <dl class="flag-metrics">
+            {flagship.data.metrics.map((m) => (
+              <div>
+                <dt class="mono">{m.value}</dt>
+                <dd>{m.label}</dd>
+              </div>
+            ))}
+          </dl>
+          <a class="btn btn-primary" href={`/projects/${flagship.id}`}>
+            Read the case study
+          </a>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="wrap section selected" aria-labelledby="selected-title">
+    <h2 id="selected-title">Selected work</h2>
+    <div class="grid">
+      {selected.map((p, i) => <ProjectCard project={p} size={i < 2 ? 'large' : 'small'} />)}
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap section split">
+      <div>
+        <h2>Experience</h2>
+        <ol class="timeline">
+          {
+            experience.map((e) => (
+              <li class="reveal">
+                <div class="tl-head">
+                  <h3>{e.org}</h3>
+                  <span class="label">{e.period}</span>
+                </div>
+                <p class="tl-role">{e.role}</p>
+                <ul>
+                  {e.points.map((p) => (
+                    <li>{p}</li>
+                  ))}
+                </ul>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div>
+        <h2>Toolbox</h2>
+        <div class="skills">
+          {
+            skills.map((s) => (
+              <div class="reveal">
+                <h3>{s.group}</h3>
+                <ul class="chips">
+                  {s.items.map((i) => (
+                    <li>{i}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section more" aria-labelledby="more-title">
+    <h2 id="more-title">More projects</h2>
+    <ul class="more-list">
+      {
+        more.map((p) => (
+          <li class="reveal">
+            <a href={`/projects/${p.id}`}>
+              <span class="more-cat label">{categories[p.data.category]}</span>
+              <span class="more-title">{p.data.title}</span>
+              <span class="more-result muted">{p.data.result}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="more-all">
+      <a href="/projects">All projects, with filters</a>
+      <span class="muted"> or </span>
+      <a href={`${site.github}?tab=repositories`}>every repository on GitHub</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+    padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .hero-text {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .hero-text h1 {
+    max-width: 16ch;
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .hero-media {
+    margin: 0;
+  }
+
+  .hero-media :global(video) {
+    width: 100%;
+    aspect-ratio: 720 / 640;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+
+  .measured ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .measured li + li {
+    border-left: 1px solid var(--line);
+  }
+
+  .measured a {
+    display: grid;
+    gap: 0.4rem;
+    height: 100%;
+    padding: 1.5rem 1.25rem;
+    text-decoration: none;
+    transition: background-color 0.2s var(--ease);
+  }
+
+  .measured a:hover {
+    background: var(--surface);
+    color: inherit;
+  }
+
+  .value {
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .what {
+    font-size: 0.92rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .flagship {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  .flag-media :global(img) {
+    width: 100%;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+  }
+
+  .flag-text {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+
+  .flag-metrics {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0.4rem 0 0.6rem;
+  }
+
+  .flag-metrics div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+    align-items: baseline;
+  }
+
+  .flag-metrics dt {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .flag-metrics dd {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--muted);
+  }
+
+  .selected h2 {
+    margin-bottom: 2.5rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3rem 2rem;
+  }
+
+  .grid > :global(.large) {
+    grid-column: span 3;
+  }
+
+  .grid > :global(.small) {
+    grid-column: span 2;
+  }
+
+  .band {
+    background: var(--surface);
+    border-block: 1px solid var(--line);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .split h2 {
+    margin-bottom: 2rem;
+  }
+
+  .timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 2.25rem;
+  }
+
+  .timeline > li {
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--line);
+  }
+
+  .timeline > li:first-child {
+    border-left-color: var(--accent);
+  }
+
+  .tl-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    align-items: baseline;
+  }
+
+  .tl-role {
+    color: var(--muted);
+    margin: 0.2rem 0 0.7rem;
+  }
+
+  .timeline ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.98rem;
+  }
+
+  .skills {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .skills h3 {
+    font-size: 1rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .more h2 {
+    margin-bottom: 2rem;
+  }
+
+  .more-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .more-list a {
+    display: grid;
+    gap: 0.35rem;
+    height: 100%;
+    padding: 1.25rem 1.35rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+    transition:
+      border-color 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+
+  .more-list a:hover {
+    color: inherit;
+    border-color: var(--muted);
+    transform: translateY(-2px);
+  }
+
+  .more-title {
+    font-weight: 600;
+    font-size: 1.08rem;
+  }
+
+  .more-result {
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+
+  .more-all {
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 960px) {
+    .hero,
+    .flagship,
+    .split {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-media {
+      max-width: 560px;
+    }
+
+    .measured ul {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .measured li:nth-child(3) {
+      border-left: 0;
+    }
+
+    .measured li:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid > :global(.large),
+    .grid > :global(.small) {
+      grid-column: span 1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .measured ul,
+    .grid,
+    .more-list {
+      grid-template-columns: 1fr;
+    }
+
+    .measured li + li {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .flag-metrics div {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+</style>

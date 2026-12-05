@@ -1,0 +1,120 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, awards } from '../data/site';
+---
+
+<Base title="About" description="About Rivindu Kumarage: robotics software, education at the University of Moratuwa, awards and contact.">
+  <section class="wrap about">
+    <div class="intro">
+      <h1>About</h1>
+      <p class="lede">
+        I am a final-year Electronic and Telecommunication Engineering student at the University of Moratuwa, Sri Lanka.
+      </p>
+      <p>
+        I like robotics problems where the hard part is knowing whether the answer is right: localisation drift, a scene graph that has gone stale, a model that learned the background. Most of my projects therefore ship with the experiment that tests them, the seeds, and the runs that failed.
+      </p>
+      <p>
+        My final-year project gives a Unitree Go2 a 3D scene graph it can keep up to date and navigate with. Before that I built competition robots, from a micromouse on an STM32 to a sorting robot with its own arm, and spent six months as a software engineering intern on a production fintech platform.
+      </p>
+      <div class="ctas">
+        <a class="btn btn-primary" href={site.cv}>Download CV</a>
+        <a class="btn" href={`mailto:${site.email}`}>Email me</a>
+      </div>
+    </div>
+
+    <div class="side">
+      <section aria-labelledby="edu">
+        <h2 id="edu">Education</h2>
+        <p class="item-title">BSc Engineering (Hons), Electronic and Telecommunication Engineering</p>
+        <p class="muted">University of Moratuwa, 2022 - 2027 (expected)</p>
+        <p class="muted small">Focus: robotics, control systems, image processing and computer vision, pattern recognition, embedded systems.</p>
+      </section>
+
+      <section aria-labelledby="awards">
+        <h2 id="awards">Awards</h2>
+        <ul class="awards">
+          {
+            awards.map((a) => (
+              <li>
+                <p class="item-title">{a.title}</p>
+                <p class="muted small">{a.detail}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section aria-labelledby="elsewhere">
+        <h2 id="elsewhere">Elsewhere</h2>
+        <ul class="links">
+          <li><a href={site.github} rel="me">GitHub</a></li>
+          <li><a href={site.linkedin} rel="me">LinkedIn</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    padding-block: clamp(3rem, 6vw, 4.5rem) 3rem;
+  }
+
+  .intro {
+    display: grid;
+    gap: 1.2rem;
+    align-content: start;
+    max-width: 62ch;
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .side {
+    display: grid;
+    gap: 2.5rem;
+    align-content: start;
+  }
+
+  .side h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.9rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .item-title {
+    font-weight: 600;
+  }
+
+  .small {
+    font-size: 0.92rem;
+  }
+
+  .awards,
+  .links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .links {
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 860px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

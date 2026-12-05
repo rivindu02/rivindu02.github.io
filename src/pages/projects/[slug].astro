@@ -1,0 +1,214 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Media from '../../components/Media.astro';
+import { categories, site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: all[(i + 1) % all.length] },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+
+const { project, next } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: d.title,
+  description: d.summary,
+  author: { '@type': 'Person', name: site.fullName, url: site.url },
+  ...(d.repo ? { codeRepository: d.repo } : {}),
+  keywords: d.stack.join(', '),
+};
+---
+
+<Base title={d.title} description={d.result} image={`/og/${project.id}.png`} type="article" jsonLd={jsonLd}>
+  <article>
+    <header class="wrap head">
+      <a class="back label" href={`/projects?area=${d.category}`}>{categories[d.category]}</a>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+
+      <dl class="facts">
+        <div>
+          <dt class="label">Role</dt>
+          <dd>{d.role}</dd>
+        </div>
+        {
+          d.team && (
+            <div>
+              <dt class="label">Team</dt>
+              <dd>{d.team}</dd>
+            </div>
+          )
+        }
+        <div>
+          <dt class="label">When</dt>
+          <dd>{d.period}</dd>
+        </div>
+        <div>
+          <dt class="label">Stack</dt>
+          <dd>
+            <ul class="chips">
+              {d.stack.map((s) => (
+                <li>{s}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="ctas">
+        {
+          d.repo && (
+            <a class="btn btn-primary" href={d.repo}>
+              View the code
+            </a>
+          )
+        }
+        {
+          d.links.map((l) => (
+            <a class="btn" href={l.href}>
+              {l.label}
+            </a>
+          ))
+        }
+      </div>
+    </header>
+
+    {
+      (d.cover || d.video) && (
+        <div class="wrap cover">
+          <Media project={project} sizes="(min-width: 1200px) 1140px, 100vw" eager />
+        </div>
+      )
+    }
+
+    {
+      d.metrics.length > 0 && (
+        <section class="wrap metrics" aria-label="Key results">
+          <ul>
+            {d.metrics.map((m) => (
+              <li>
+                <span class="mono value">{m.value}</span>
+                <span class="muted">{m.label}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <div class="wrap body">
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  <nav class="wrap next" aria-label="Next project">
+    <a href={`/projects/${next.id}`}>
+      <span class="label">Next project</span>
+      <span class="next-title">{next.data.title}</span>
+    </a>
+  </nav>
+</Base>
+
+<style>
+  .head {
+    display: grid;
+    gap: 1.1rem;
+    padding-block: clamp(2.5rem, 6vw, 4rem) 2rem;
+  }
+
+  .head h1 {
+    max-width: 22ch;
+  }
+
+  .back {
+    text-decoration: none;
+  }
+
+  .back::before {
+    content: '\2190\00a0';
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.25rem 2rem;
+    margin: 1rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .facts dd {
+    margin: 0.3rem 0 0;
+    font-size: 0.95rem;
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .cover :global(.media) {
+    aspect-ratio: 16 / 9;
+  }
+
+  .metrics ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem 2rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .metrics li {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.93rem;
+  }
+
+  .value {
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .body {
+    padding-block: 1rem 4rem;
+  }
+
+  .next a {
+    display: grid;
+    gap: 0.4rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .next-title {
+    font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .next a:hover .next-title {
+    color: var(--accent);
+  }
+</style>
