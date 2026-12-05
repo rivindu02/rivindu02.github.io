@@ -1,9 +1,10 @@
 name: Check
 
+# Runs on pull requests, and on main as the first job of deploy.yml, which
+# publishes only when this passes.
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
@@ -12,8 +13,8 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
@@ -22,7 +23,7 @@ jobs:
         run: npm run build
 
       - name: Links
-        uses: lycheeverse/lychee-action@v2
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
         with:
           args: >-
             --no-progress --root-dir "${{ github.workspace }}/dist"
@@ -32,17 +33,17 @@ jobs:
           fail: true
 
       - name: Lighthouse
-        run: npx --yes @lhci/cli@0.15.x autorun
+        run: npx --yes @lhci/cli@0.15.1 autorun
         env:
           LHCI_GITHUB_APP_TOKEN: ""
 
       - name: Accessibility (axe)
         run: |
-          npx --yes serve@14 dist -l 4173 >/dev/null 2>&1 &
-          npx --yes wait-on@8 http://localhost:4173
+          npx --yes serve@14.2.8 dist -l 4173 >/dev/null 2>&1 &
+          npx --yes wait-on@8.0.5 http://localhost:4173
           # Install a Chrome and ChromeDriver pair with matching versions.
-          npx --yes browser-driver-manager install chrome
-          npx --yes @axe-core/cli@4 --exit \
+          npx --yes browser-driver-manager@2.0.1 install chrome
+          npx --yes @axe-core/cli@4.14.1 --exit \
             http://localhost:4173/ \
             http://localhost:4173/projects/ \
             http://localhost:4173/projects/scene-graph-navigation/ \

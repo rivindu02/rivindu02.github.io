@@ -47,14 +47,14 @@ npm run build      # astro check, then build to dist/
 
 ## Quality gates
 
-`.github/workflows/check.yml` runs on every push and pull request:
+`.github/workflows/check.yml` runs on every pull request, and on `main` as the first job of the deploy:
 
 - `astro check` and a full build
 - link check with lychee
 - Lighthouse CI (median of 3 runs), failing below 90 in performance or below 95 in accessibility, best practices or SEO
 - axe accessibility scan of the main pages
 
-`.github/workflows/deploy.yml` publishes `main` to GitHub Pages.
+`.github/workflows/deploy.yml` publishes `main` to GitHub Pages only after those checks pass. Actions are pinned to commit SHAs and the CI tools to exact versions; Dependabot updates both.
 
 ## Content
 
