@@ -4,9 +4,9 @@ result: Object relations for a robot's 3D scene graph. Geometry alone now finds 
 summary: Final-year project. A Unitree Go2 builds an open-vocabulary 3D scene graph from RGB-D video, keeps it current when people move things between visits, and navigates to objects named in plain language. Developed in Isaac Sim and now moving to the real Go2 with a Jetson, a ZED 2i and Nav2. My part is the relations between objects, their evaluation, and navigation from the graph.
 category: robotics
 period: 2026 - present
-role: Object relations, relation updates and their evaluation; navigation from the scene graph to the Go2 in Isaac Sim.
+role: Object relations, relation updates and their evaluation; navigation from the scene graph to the Go2, including the C++ node that sends scene-graph targets to Nav2.
 team: Team of four, supervised by Dr. Peshala Jayasekara, University of Moratuwa
-stack: [Python, ROS 2 Humble, rclpy, tf2, Nav2, Open3D, PyTorch, Isaac Sim, Unitree Go2, NVIDIA Jetson]
+stack: [Python, C++, ROS 2 Humble, rclcpp, rclpy, tf2, Nav2, gtest, colcon, Open3D, PyTorch, Isaac Sim, Unitree Go2, NVIDIA Jetson]
 metrics:
   - value: 84.4%
     label: right support parent, geometry only (539 objects, 3DSSG)
@@ -18,6 +18,8 @@ repo: https://github.com/Scene-Graph-Navigation-Dynamic-Sensing/Scene-Graph-Navi
 links:
   - label: Scene-graph generation
     href: https://github.com/Scene-Graph-Navigation-Dynamic-Sensing/Scene-Graph-Generation
+  - label: scene_graph_nav (C++ Nav2 bridge)
+    href: https://github.com/Scene-Graph-Navigation-Dynamic-Sensing/Scene-Graph-Navigation-with-Dynamic-Sensing/tree/feat/scene-graph-nav-ros2/ros2
   - label: Task planning
     href: https://github.com/Scene-Graph-Navigation-Dynamic-Sensing/Task-Planning
   - label: Weekly progress slides
@@ -40,7 +42,7 @@ Everything below was built and tested in simulation and on recorded scans first.
 
 - **Platform:** Unitree Go2 with an NVIDIA Jetson on board, a ZED 2i RGB-D camera and the Go2's LiDAR, all on ROS 2 Humble.
 - **Sensing on hardware already works:** ZED 2i recordings captured on a Jetson have been mapped to a 1 cm voxel map and relocalised offline ([ZED 2i mapping check](/projects/zed-mapping)).
-- **Navigation moves to Nav2.** My A\* planner and waypoint follower (below) were the first end-to-end test. On the robot, the scene-graph target becomes a Nav2 goal, so localisation, costmaps, recovery behaviours and obstacle avoidance come from a stack built for them.
+- **Navigation moves to Nav2.** My A\* planner and waypoint follower (below) were the first end-to-end test. On the robot, the scene-graph target becomes a Nav2 goal, so localisation, costmaps, recovery behaviours and obstacle avoidance come from a stack built for them. The bridge between the two is my C++ node, [`scene_graph_nav`](#scene_graph_nav-the-c-bridge-to-nav2).
 - **Final demonstration:** natural-language commands in a lab where objects are moved between runs, scored on task success rate and completion time against a static-map baseline.
 
 ## What I built
@@ -137,6 +139,43 @@ The pose source matters. The follower read the simulator's true pose, so this ru
 
 **Still open:** a map built from estimated depth missed an obstacle and the robot got stuck. That is what Nav2's local costmap, fed by live LiDAR, is for.
 
+## scene_graph_nav: the C++ bridge to Nav2
+
+The A\* follower proved the loop; Nav2 replaces it. `scene_graph_nav` is the piece in between: a C++ rclcpp node that takes the object the task planner picked, from `task_plan.json` or a topic, and drives Nav2's `NavigateToPose` action to it. Scene updates come back on a second topic, so when the graph says the target went stale, moved or was removed, the node resends or cancels the goal.
+
+- **Goals Nav2 can reach.** A scene-graph centroid sits inside its object, so planning straight to it fails. The goal stops `standoff_distance` (0.5 m) short on the robot-to-object line and faces the object.
+- **tf2 between map frames.** The scene graph has its own map frame; Nav2 plans in `map`. Each target carries its frame, and the node looks up the transform without blocking, retrying on a 100 ms tick until a send timeout.
+- **Stale-object rules.** A target newly marked stale, or moved more than 0.3 m, gets a new goal at the graph's best guess; a removed target cancels the goal. A 2 s minimum resend interval stops a burst of updates from flooding Nav2.
+- **Late callbacks.** Action callbacks are asynchronous, so a replaced goal's "aborted" result can arrive after the new goal is sent. Each send bumps a sequence number that every callback captures; old ones are ignored, and an old goal accepted late is cancelled.
+- **The rest of the action client:** feedback logging, a goal timeout, a cancel service, a custom `SceneGraphObject` message, YAML parameters and a launch file.
+
+The goal geometry is a pure function, so it is tested without a ROS graph:
+
+```cpp
+if (robot) {
+  const double dx = target.x - robot->x, dy = target.y - robot->y;
+  const double dist = std::hypot(dx, dy);
+  if (dist > 1e-6) {
+    yaw = std::atan2(dy, dx);
+  }
+  if (dist <= standoff) {          // already close: turn in place
+    x = robot->x;
+    y = robot->y;
+  } else if (standoff > 0.0) {     // stop short on the approach line
+    x = target.x - standoff * dx / dist;
+    y = target.y - standoff * dy / dist;
+  }
+}
+```
+
+| Test | Kind | Cases |
+| --- | --- | ---: |
+| Goal conversion: plan parsing, tf2 transform, standoff, turn in place | gtest | 8 |
+| Stale tracker: small moves, stale, seen again, removed, rate limit | gtest | 9 |
+| Real node against a fake `NavigateToPose` server: first goal, resend after stale, cancel after removed, clean exit | launch_testing | 2 |
+
+GitHub Actions builds and tests both packages on every push with `ros-tooling/setup-ros` and `action-ros-ci` (`colcon build`, `colcon test`) on Humble. The first run passed in about 4 minutes. The launch test uses a fake Nav2 server, so it checks the node's contract with the action interface, not real navigation. The next step is the same node against real Nav2 in Isaac Sim, then on the Go2.
+
 The simulator itself, its remote setup and its environments are on the [Isaac Sim page](/projects/isaac-go2-ros2).
 
 ## Timing
@@ -155,7 +194,7 @@ Mapping is offline today. These are the measured costs on the department server 
 
 - Check the local-top threshold on held-out scans. It was chosen from two values on the same 60 scans.
 - Raise recall for wall-mounted objects, the main source of grounding misses.
-- Replace the A\* follower with Nav2 on the real Go2 and report path error with estimated pose.
+- Run `scene_graph_nav` against real Nav2 in Isaac Sim, then on the Go2, and report path error with estimated pose.
 - Show the full loop on the Go2: a relation-grounded goal, a stale object, a recheck.
 
-Team project. The perception and fusion pipeline, dynamic-update core and Infinigen tooling belong to my teammates; the relation rules, update rules, their evaluations, and the navigation planner and follower are mine.
+Team project. The perception and fusion pipeline, dynamic-update core and Infinigen tooling belong to my teammates; the relation rules, update rules, their evaluations, the navigation planner and follower, and `scene_graph_nav` are mine.
