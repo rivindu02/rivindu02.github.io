@@ -1,0 +1,46 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check and build
+        run: npm run build
+
+      - name: Links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --root-dir "${{ github.workspace }}/dist"
+            --exclude "linkedin.com" --exclude "mailto:"
+            "dist/**/*.html"
+          fail: true
+
+      - name: Lighthouse
+        run: npx --yes @lhci/cli@0.15.x autorun
+        env:
+          LHCI_GITHUB_APP_TOKEN: ""
+
+      - name: Accessibility (axe)
+        run: |
+          npx --yes serve@14 dist -l 4173 >/dev/null 2>&1 &
+          npx --yes wait-on@8 http://localhost:4173
+          npx --yes @axe-core/cli@4 --exit \
+            http://localhost:4173/ \
+            http://localhost:4173/projects/ \
+            http://localhost:4173/projects/scene-graph-navigation/ \
+            http://localhost:4173/about/
