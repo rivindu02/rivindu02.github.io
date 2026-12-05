@@ -329,6 +329,11 @@ p {
   font-size: inherit;
 }
 
+/* github-dark comments (#6A737D on #24292e) are about 3:1; lift them to AA. */
+.prose pre span[style*='#6A737D'] {
+  color: #959da5 !important;
+}
+
 .prose blockquote {
   margin-left: 0;
   padding-left: 1rem;
