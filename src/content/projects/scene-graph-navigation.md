@@ -15,6 +15,11 @@ metrics:
   - value: 53% to 71%
     label: right object picked by the planner when the graph holds the relation
 repo: https://github.com/Scene-Graph-Navigation-Dynamic-Sensing/Scene-Graph-Navigation-with-Dynamic-Sensing
+links:
+  - label: Scene-graph generation
+    href: https://github.com/Scene-Graph-Navigation-Dynamic-Sensing/Scene-Graph-Generation
+  - label: Task planning
+    href: https://github.com/Scene-Graph-Navigation-Dynamic-Sensing/Task-Planning
 cover: ../../assets/p/graph_overlay.jpg
 coverAlt: Living room rendered in simulation with scene-graph object labels such as sofa, desk, monitor and lamp, and relation edges drawn between them.
 featured: true
