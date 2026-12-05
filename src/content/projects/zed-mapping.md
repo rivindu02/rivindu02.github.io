@@ -7,6 +7,10 @@ period: 2026
 role: Solo, mapping check for the final-year project
 stack: [Python, ZED SDK 5.5, Jetson Nano, DROID-SLAM, ACE, LightGlue, Open3D]
 repo: https://github.com/rivindu02/zed_mapping_check
+video:
+  name: myroom-voxel-map
+  alt: Fly-through of the 1 cm voxel map of my own room, 79,164 voxels, built from a ZED 2i recording captured on a Jetson Nano.
+  webm: false
 partOf: scene-graph-navigation
 order: 35
 ---
@@ -25,6 +29,12 @@ The Jetson Nano only records. The server computes neural depth with ZED SDK 5.5,
 - **Map:** frames fused into a 1 cm voxel map.
 - **Relocalisation:** ACE is trained on 90% of the frames. Each held-out frame gets a coarse ACE pose, LightGlue matches against the nearest stored view, and coloured ICP refines it behind a 3 cm and 3 degree gate.
 - **Test scenes:** Replica room0 (perfect data), the Stereolabs wall demo, and my own room recorded with our ZED 2i.
+
+<video data-loop muted loop playsinline preload="none" poster="/media/replica-voxel-map-poster.jpg" aria-label="Replica room0 fused into a voxel map of 71,379 voxels, with the DROID-SLAM trajectory, camera frustums and the reference trajectory drawn in">
+  <source src="/media/replica-voxel-map.mp4" type="video/mp4" />
+</video>
+
+*Replica room0, the perfect-data check: 71,379 voxels, with the estimated trajectory (green start, red end) over the reference.*
 
 The same relocalisation chain, ACE then LightGlue then coloured ICP, is what the team's dynamic updates use to place a new frame before deleting voxels of objects that were taken away.
 

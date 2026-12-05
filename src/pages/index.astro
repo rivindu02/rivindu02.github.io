@@ -35,7 +35,8 @@ const interests = [
       </div>
     </div>
     <figure class="hero-media">
-      <VideoLoop name="ekf-mapping" alt="EKF-SLAM run: the landmark map grows as landmarks are seen and revisits correct the trajectory." webm={false} eager />
+      <VideoLoop name="go2-teleop" alt="Unitree Go2 in our Isaac Sim warehouse, driven by ROS 2 teleoperation over Tailscale. Top: the simulator view. Bottom: the simulated ZED 2i camera feed as received in Foxglove." webm={false} eager />
+      <figcaption>Go2 in Isaac Sim under ROS 2 teleoperation. Below, its ZED 2i feed in Foxglove over Tailscale.</figcaption>
     </figure>
   </section>
 
@@ -191,10 +192,16 @@ const interests = [
 
   .hero-media :global(video) {
     width: 100%;
-    aspect-ratio: 720 / 640;
+    aspect-ratio: 720 / 770;
     border-radius: var(--radius);
     border: 1px solid var(--line);
-    background: #fff;
+    background: #000;
+  }
+
+  .hero-media figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--muted);
   }
 
   .measured ul {
