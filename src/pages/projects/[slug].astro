@@ -8,16 +8,23 @@ export async function getStaticPaths() {
   const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
   return all.map((project, i) => ({
     params: { slug: project.id },
-    props: { project, next: all[(i + 1) % all.length] },
+    props: {
+      project,
+      next: all[(i + 1) % all.length],
+      parent: all.find((p) => p.id === project.data.partOf),
+      parts: all.filter((p) => p.data.partOf === project.id),
+    },
   }));
 }
 
 interface Props {
   project: CollectionEntry<'projects'>;
   next: CollectionEntry<'projects'>;
+  parent?: CollectionEntry<'projects'>;
+  parts: CollectionEntry<'projects'>[];
 }
 
-const { project, next } = Astro.props;
+const { project, next, parent, parts } = Astro.props;
 const { Content } = await render(project);
 const d = project.data;
 
@@ -37,6 +44,13 @@ const jsonLd = {
     <header class="wrap head">
       <a class="back label" href={`/projects?area=${d.category}`}>{categories[d.category]}</a>
       <h1>{d.title}</h1>
+      {
+        parent && (
+          <p class="part-of">
+            Part of <a href={`/projects/${parent.id}`}>{parent.data.title}</a>.
+          </p>
+        )
+      }
       <p class="lede">{d.summary}</p>
 
       <dl class="facts">
@@ -114,6 +128,24 @@ const jsonLd = {
         <Content />
       </div>
     </div>
+
+    {
+      parts.length > 0 && (
+        <section class="wrap parts" aria-labelledby="parts-title">
+          <h2 id="parts-title">Parts of this project</h2>
+          <ul>
+            {parts.map((p) => (
+              <li>
+                <a href={`/projects/${p.id}`}>
+                  <span class="part-title">{p.data.title}</span>
+                  <span class="muted">{p.data.result}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </article>
 
   <nav class="wrap next" aria-label="Next project">
@@ -192,6 +224,49 @@ const jsonLd = {
 
   .body {
     padding-block: 1rem 4rem;
+  }
+
+  .part-of {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .parts {
+    padding-bottom: 3rem;
+  }
+
+  .parts h2 {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+  }
+
+  .parts ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .parts a {
+    display: grid;
+    gap: 0.4rem;
+    height: 100%;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-size: 0.93rem;
+  }
+
+  .part-title {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  .parts a:hover .part-title {
+    color: var(--accent);
   }
 
   .next a {

@@ -1,7 +1,7 @@
 ---
 title: Unitree Go2 in MuJoCo with a ROS 2 sensor bridge
 result: A C++ bridge that publishes a 4,000-ray LiDAR, IMU and simulation clock from MuJoCo, so a stock ROS 2 stack can teleoperate the Go2 and map with KISS-ICP.
-summary: Fork of Unitree's MuJoCo simulator that adds the ROS 2 interface the upstream project lacks, verified end to end with teleoperation and 3D mapping in RViz.
+summary: Fork of Unitree's MuJoCo simulator that adds the ROS 2 interface the upstream project lacks, so the final-year project's ROS 2 stack can run against a simulated Go2. Verified end to end with teleoperation and 3D mapping in RViz.
 category: robotics
 period: 2026
 role: Solo fork
@@ -15,6 +15,7 @@ repo: https://github.com/rivindu02/unitree_mujoco
 cover: ../../assets/p/mujoco-bridge.svg
 coverAlt: Data flow of the bridge. MuJoCo publishes LiDAR points, IMU and clock to ROS 2; KISS-ICP builds a map shown in RViz; teleoperation sends velocity commands on cmd_vel.
 featured: true
+partOf: scene-graph-navigation
 order: 3
 ---
 

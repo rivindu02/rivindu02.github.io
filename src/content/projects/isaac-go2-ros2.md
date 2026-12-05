@@ -12,6 +12,7 @@ video:
   alt: Unitree Go2 walking through an Isaac Sim environment under ROS 2 control.
   webm: false
 featured: true
+partOf: scene-graph-navigation
 order: 6
 ---
 

@@ -27,6 +27,8 @@ const projects = defineCollection({
         .optional(),
       featured: z.boolean().default(false),
       coursework: z.boolean().default(false),
+      // Slug of a larger project this one is part of.
+      partOf: z.string().optional(),
       order: z.number().default(100),
     }),
 });
