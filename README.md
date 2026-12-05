@@ -16,7 +16,7 @@ Live at **https://rivindu02.github.io**.
 
 ```text
 src/content/projects/   one Markdown case study per project (front matter schema in src/content.config.ts)
-src/data/site.ts        profile, experience, skills, awards
+src/data/site.ts        profile, experience, skills
 src/pages/              home, projects index, project pages, about, 404
 src/assets/p/           still images, optimised to WebP at build
 public/media/           looping clips (MP4/WebM) converted from GIFs, with poster frames

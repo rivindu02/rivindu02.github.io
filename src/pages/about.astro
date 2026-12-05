@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, awards } from '../data/site';
+import { site } from '../data/site';
 ---
 
-<Base title="About" description="About Rivindu Kumarage: robotics software, education at the University of Moratuwa, awards and contact.">
+<Base title="About" description="About Rivindu Kumarage: robotics software, education at the University of Moratuwa and contact.">
   <section class="wrap about">
     <div class="intro">
       <h1>About</h1>
@@ -30,19 +30,6 @@ import { site, awards } from '../data/site';
         <p class="muted small">Focus: robotics, control systems, image processing and computer vision, pattern recognition, embedded systems.</p>
       </section>
 
-      <section aria-labelledby="awards">
-        <h2 id="awards">Awards</h2>
-        <ul class="awards">
-          {
-            awards.map((a) => (
-              <li>
-                <p class="item-title">{a.title}</p>
-                <p class="muted small">{a.detail}</p>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
 
       <section aria-labelledby="elsewhere">
         <h2 id="elsewhere">Elsewhere</h2>
@@ -99,7 +86,6 @@ import { site, awards } from '../data/site';
     font-size: 0.92rem;
   }
 
-  .awards,
   .links {
     margin: 0;
     padding: 0;

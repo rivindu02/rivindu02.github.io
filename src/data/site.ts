@@ -59,10 +59,3 @@ export const skills = [
     items: ['Python', 'C++', 'TypeScript', 'Docker', 'Terraform', 'Ansible', 'AWS', 'Linux'],
   },
 ];
-
-export const awards = [
-  { title: '4th place, Sri Lanka Robot Challenge 2025', detail: 'University category, team PixieBots' },
-  { title: 'Finalist, Robofest 2025', detail: 'Micromouse, 16 x 16 maze' },
-  { title: '4th place, Brainstorm 2025', detail: 'PathoAssist, microscope video processing' },
-  { title: 'Finalist, SPARK Challenge 2025', detail: 'Echo-Guard noise monitoring' },
-];
