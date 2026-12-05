@@ -33,9 +33,9 @@ body{width:${w}px;height:${h}px;background:#0c0e11;color:#e7e9ec;font-family:Ple
 h1{font-size:${title.length > 40 ? 62 : 72}px;line-height:1.08;letter-spacing:-0.02em;font-weight:600;max-width:20ch}
 p{font-size:28px;line-height:1.4;color:#9ba3ae;max-width:46ch;margin-top:26px}
 .f{display:flex;align-items:center;gap:18px;font-family:Mono;font-size:24px;color:#9ba3ae}
-.m{width:48px;height:48px;border-radius:8px;background:#f2a93b;color:#15110a;display:grid;place-items:center;font-weight:700;font-size:22px}
+.m{width:48px;height:48px}
 </style></head><body><div class="k">${esc(kicker)}</div><div><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
-<div class="f"><div class="m">rk</div>Rivindu Kumarage &nbsp;/&nbsp; rivindu02.github.io</div></body></html>`;
+<div class="f"><img class="m" src="file://${root}/public/favicon.svg">Rivindu Kumarage &nbsp;/&nbsp; rivindu02.github.io</div></body></html>`;
 
 const shoot = (name, html, w, h, out) => {
   const file = join(tmp, `${name}.html`);

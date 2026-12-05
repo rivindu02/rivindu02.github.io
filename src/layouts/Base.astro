@@ -45,6 +45,7 @@ const nav = [
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#0c0e11" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)" />
@@ -79,7 +80,11 @@ const nav = [
     <header class="top">
       <div class="wrap top-inner">
         <a class="brand" href="/">
-          <span class="brand-mark" aria-hidden="true">rk</span>
+          <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="var(--accent)"></rect>
+            <ellipse cx="16" cy="16" rx="11.4" ry="6.1" transform="rotate(-35 16 16)" fill="none" stroke="var(--accent-ink)" stroke-width="2"></ellipse>
+            <path d="M16 10.2 L20 20.6 L16 18.2 L12 20.6 Z" transform="rotate(55 16 16)" fill="var(--accent-ink)"></path>
+          </svg>
           <span class="brand-name">{site.name}</span>
         </a>
         <nav aria-label="Main">
@@ -204,16 +209,14 @@ const nav = [
   }
 
   .brand-mark {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: var(--radius);
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    font-weight: 700;
+    flex: none;
+    transition: transform 0.4s var(--ease);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .brand:hover .brand-mark {
+      transform: rotate(-12deg);
+    }
   }
 
   nav ul {
