@@ -9,7 +9,9 @@ import { site, experience, skills, categories } from '../data/site';
 const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const featured = all.filter((p) => p.data.featured);
 const [flagship, ...selected] = featured;
-const more = all.filter((p) => !p.data.featured);
+// The home page lists only the non-coursework robotics, perception and embedded work;
+// coursework and cloud projects stay on /projects.
+const more = all.filter((p) => !p.data.featured && !p.data.coursework && p.data.category !== 'cloud');
 
 const interests = [
   { area: '3D scene graphs', text: 'Open-vocabulary maps of objects and their relations that stay correct when the world changes.', href: '/projects/scene-graph-navigation' },
@@ -25,7 +27,7 @@ const interests = [
       <p class="label">{site.fullName}</p>
       <h1>Robotics software for perception, mapping and navigation.</h1>
       <p class="lede">
-        Electronic and Telecommunication Engineering at the University of Moratuwa. I work on ROS 2, SLAM and 3D scene graphs for legged robots.
+        Final-year Electronic and Telecommunication Engineering, University of Moratuwa, graduating 2027. I work on ROS 2, SLAM, Nav2 and 3D scene graphs for a Unitree Go2, and I am looking for robotics software roles.
       </p>
       <div class="ctas">
         <a class="btn btn-primary" href="/projects">See projects</a>
@@ -66,7 +68,7 @@ const interests = [
           )}
         </div>
         <div class="flag-text reveal">
-          <p class="label">Final-year project, ongoing</p>
+          <p class="label">Final-year project, moving to the real Go2</p>
           <h2 id="flagship-title">{flagship.data.title}</h2>
           <p class="muted">{flagship.data.summary}</p>
           <dl class="flag-metrics">
@@ -151,7 +153,7 @@ const interests = [
       }
     </ul>
     <p class="more-all">
-      <a href="/projects">All projects, with filters</a>
+      <a href="/projects">All projects, including coursework and cloud, with filters</a>
       <span class="muted"> or </span>
       <a href={`${site.github}?tab=repositories`}>every repository on GitHub</a>
     </p>

@@ -26,7 +26,8 @@ export const experience = [
     points: [
       'Dynamic 3D scene-graph navigation for a Unitree Go2.',
       'I own object relations: geometric rules, relation updates between visits, and the 3RScan, Replica and Infinigen evaluations.',
-      'Earlier: the Isaac Sim Go2 testbed, A* waypoint planning and a ROS 2 waypoint follower.',
+      'Navigation from the scene graph: an A* planner and ROS 2 waypoint follower as the first test, now moving to Nav2 on the real Go2.',
+      'Built the Isaac Sim Go2 testbed: ZED 2i and IMU sensors, tf2 frames, sim-time logging, a dynamic-object mover and remote access over Tailscale.',
     ],
   },
   {
@@ -34,9 +35,9 @@ export const experience = [
     role: 'Software engineering intern',
     period: 'Nov 2025 - May 2026',
     points: [
-      'Backend work in TypeScript and Java on a production fintech platform, in a reviewed pull-request workflow.',
-      'Built single-process and Hazelcast-clustered Vert.x service prototypes with event-bus service proxies, and compared their latency and throughput.',
-      'Added Keycloak OIDC login to an Auth0-backed frontend and validated the redirect and token flow.',
+      'Shipped backend services in TypeScript and Java for a live production fintech platform, through code review and end-to-end tests.',
+      'Led the move from Auth0 to self-hosted Keycloak on Kubernetes in AWS: OIDC login with PKCE, JWT validation in AWS Lambda authorizers, and a feature flag so deployments could switch providers during the transition.',
+      'Containerised and deployed services with Docker, Podman and Kubernetes on AWS, and connected Vert.x services through a Hazelcast cluster and event bus.',
     ],
   },
 ];
@@ -44,7 +45,7 @@ export const experience = [
 export const skills = [
   {
     group: 'Robotics',
-    items: ['ROS 2 Humble', 'Isaac Sim', 'MuJoCo', 'Gazebo', 'EKF / SLAM', 'KISS-ICP', 'A* planning'],
+    items: ['ROS 2 Humble', 'rclcpp', 'rclpy', 'tf2', 'Nav2', 'URDF / xacro', 'colcon', 'Isaac Sim', 'MuJoCo', 'Gazebo', 'EKF / SLAM', 'KISS-ICP', 'RTAB-Map', 'Foxglove'],
   },
   {
     group: 'Perception and ML',
@@ -52,10 +53,10 @@ export const skills = [
   },
   {
     group: 'Embedded',
-    items: ['STM32 / C', 'ESP32', 'PlatformIO', 'Altium PCB', 'Verilog', 'Sensor drivers'],
+    items: ['Embedded C', 'STM32 HAL', 'ESP32', 'NVIDIA Jetson', 'PlatformIO', 'Altium PCB', 'Verilog', 'UART / I2C / SPI / BLE'],
   },
   {
     group: 'Software and infra',
-    items: ['Python', 'C++', 'TypeScript', 'Docker', 'Terraform', 'Ansible', 'AWS', 'Linux'],
+    items: ['C++', 'Python', 'TypeScript', 'Java', 'pytest', 'Docker', 'Kubernetes', 'Terraform', 'AWS', 'GitHub Actions', 'Linux'],
   },
 ];

@@ -8,13 +8,16 @@ import { site } from '../data/site';
     <div class="intro">
       <h1>About</h1>
       <p class="lede">
-        I am a final-year Electronic and Telecommunication Engineering student at the University of Moratuwa, Sri Lanka.
+        I am a final-year Electronic and Telecommunication Engineering student at the University of Moratuwa, Sri Lanka, graduating in 2027.
+      </p>
+      <p class="avail">
+        Looking for robotics software engineering roles: ROS 2, navigation, SLAM and perception.
       </p>
       <p>
         I like robotics problems where the hard part is knowing whether the answer is right: localisation drift, a scene graph that has gone stale, a model that learned the background. Most of my projects therefore ship with the experiment that tests them, the seeds, and the runs that failed.
       </p>
       <p>
-        My final-year project gives a Unitree Go2 a 3D scene graph it can keep up to date and navigate with. Before that I built competition robots, from a micromouse on an STM32 to a sorting robot with its own arm, and spent six months as a software engineering intern on a production fintech platform.
+        My final-year project gives a Unitree Go2 a 3D scene graph it can keep up to date and navigate with, first in Isaac Sim and now on the real robot with Nav2. Before that I built competition robots, from a micromouse on an STM32 to a sorting robot with its own arm, and spent six months as a software engineering intern on a production fintech platform.
       </p>
       <div class="ctas">
         <a class="btn btn-primary" href={site.cv}>Download CV</a>
@@ -26,7 +29,7 @@ import { site } from '../data/site';
       <section aria-labelledby="edu">
         <h2 id="edu">Education</h2>
         <p class="item-title">BSc Engineering (Hons), Electronic and Telecommunication Engineering</p>
-        <p class="muted">University of Moratuwa, 2022 - 2027 (expected)</p>
+        <p class="muted">University of Moratuwa, 2022 - 2027 (expected). GPA 3.71 / 4.00</p>
         <p class="muted small">Focus: robotics, control systems, image processing and computer vision, pattern recognition, embedded systems.</p>
       </section>
 
@@ -76,6 +79,12 @@ import { site } from '../data/site';
     margin-bottom: 0.9rem;
     color: var(--muted);
     font-weight: 500;
+  }
+
+  .avail {
+    padding: 0.85rem 1rem;
+    border-left: 2px solid var(--accent);
+    background: var(--surface);
   }
 
   .item-title {
