@@ -40,6 +40,8 @@ jobs:
         run: |
           npx --yes serve@14 dist -l 4173 >/dev/null 2>&1 &
           npx --yes wait-on@8 http://localhost:4173
+          # Install a Chrome and ChromeDriver pair with matching versions.
+          npx --yes browser-driver-manager install chrome
           npx --yes @axe-core/cli@4 --exit \
             http://localhost:4173/ \
             http://localhost:4173/projects/ \
