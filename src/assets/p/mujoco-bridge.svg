@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" role="img" aria-labelledby="t d">
+  <title id="t">ROS 2 bridge for the Go2 MuJoCo simulator</title>
+  <desc id="d">MuJoCo publishes LiDAR points, IMU data and the clock to ROS 2. KISS-ICP consumes the points to build a map shown in RViz. Teleoperation sends velocity commands back on cmd_vel.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#f2a93b"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#9ba3ae"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="800" fill="#13161b"/>
+  <g font-family="JetBrains Mono, ui-monospace, monospace" fill="#e7e9ec">
+    <!-- simulator -->
+    <rect x="80" y="250" width="280" height="200" rx="8" fill="#191d23" stroke="#3a404a" stroke-width="2"/>
+    <text x="220" y="330" text-anchor="middle" font-size="30" font-weight="700">MuJoCo</text>
+    <text x="220" y="370" text-anchor="middle" font-size="22" fill="#9ba3ae">Unitree Go2</text>
+    <text x="220" y="405" text-anchor="middle" font-size="18" fill="#9ba3ae">C++ simulator</text>
+
+    <!-- topics -->
+    <g font-size="22">
+      <rect x="470" y="200" width="320" height="64" rx="8" fill="none" stroke="#f2a93b" stroke-width="2"/>
+      <text x="630" y="240" text-anchor="middle">/lidar_points</text>
+      <rect x="470" y="318" width="320" height="64" rx="8" fill="none" stroke="#f2a93b" stroke-width="2"/>
+      <text x="630" y="358" text-anchor="middle">/imu/data</text>
+      <rect x="470" y="436" width="320" height="64" rx="8" fill="none" stroke="#f2a93b" stroke-width="2"/>
+      <text x="630" y="476" text-anchor="middle">/clock</text>
+    </g>
+    <text x="630" y="175" text-anchor="middle" font-size="17" fill="#9ba3ae">4,000 rays at 10 Hz</text>
+
+    <path d="M360 300 L466 232" stroke="#f2a93b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+    <path d="M360 350 L466 350" stroke="#f2a93b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+    <path d="M360 400 L466 468" stroke="#f2a93b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+
+    <!-- mapping -->
+    <rect x="900" y="200" width="300" height="120" rx="8" fill="#191d23" stroke="#3a404a" stroke-width="2"/>
+    <text x="1050" y="252" text-anchor="middle" font-size="28" font-weight="700">KISS-ICP</text>
+    <text x="1050" y="288" text-anchor="middle" font-size="18" fill="#9ba3ae">odometry + 3D map</text>
+    <rect x="900" y="400" width="300" height="120" rx="8" fill="#191d23" stroke="#3a404a" stroke-width="2"/>
+    <text x="1050" y="470" text-anchor="middle" font-size="28" font-weight="700">RViz</text>
+
+    <path d="M790 232 L896 250" stroke="#f2a93b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+    <path d="M790 468 L896 300" stroke="#f2a93b" stroke-width="2.5" fill="none" marker-end="url(#a)" stroke-dasharray="6 6"/>
+    <path d="M1050 320 L1050 396" stroke="#f2a93b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+
+    <!-- teleop -->
+    <rect x="470" y="600" width="320" height="64" rx="8" fill="none" stroke="#9ba3ae" stroke-width="2"/>
+    <text x="630" y="640" text-anchor="middle" font-size="22">/cmd_vel</text>
+    <text x="1000" y="640" text-anchor="middle" font-size="20" fill="#9ba3ae">teleop (Twist)</text>
+    <path d="M880 632 L794 632" stroke="#9ba3ae" stroke-width="2.5" fill="none" marker-end="url(#g)"/>
+    <path d="M470 632 L220 632 L220 454" stroke="#9ba3ae" stroke-width="2.5" fill="none" marker-end="url(#g)"/>
+  </g>
+</svg>
