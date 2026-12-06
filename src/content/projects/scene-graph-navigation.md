@@ -5,7 +5,7 @@ summary: Final-year project. A Unitree Go2 builds an open-vocabulary 3D scene gr
 category: robotics
 period: 2026 - present
 role: Object relations, relation updates and their evaluation; navigation from the scene graph to the Go2, including the C++ node that sends scene-graph targets to Nav2.
-team: Team of four, supervised by Dr. Peshala Jayasekara, University of Moratuwa
+team: "Team of four, University of Moratuwa. Supervisor: Dr. Peshala Jayasekara; co-supervisors: Prof. Ranga Rodrigo and Deepana Ishtaweera"
 stack: [Python, C++, ROS 2 Humble, rclcpp, rclpy, tf2, Nav2, gtest, colcon, Open3D, PyTorch, Isaac Sim, Unitree Go2, NVIDIA Jetson]
 metrics:
   - value: 84.4%
