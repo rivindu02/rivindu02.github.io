@@ -4,7 +4,7 @@ result: Rides on the shaft it measures, with a 24-bit bridge ADC, BLE 5.1 teleme
 summary: Full-bridge strain gauges on a shaft, an INA333 front end with DAC offset trim, an HX711 ADC and a DA14531 BLE module, powered through a Qi-style coil pair and read on a live dashboard.
 category: embedded
 period: 2025
-role: Team coursework, EN2160 Electronic Design Realization
+role: DA14531 firmware, mainly C with some assembly-level code, for the BLE link from the flex-PCB sensor to the end device; soldering on the flex PCB. Team coursework, EN2160 Electronic Design Realization
 team: Team of eight
 stack: [C, DA14531, Keil, Altium, HX711, BLE 5.1, Python]
 metrics:
