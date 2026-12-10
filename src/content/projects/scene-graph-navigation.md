@@ -4,7 +4,7 @@ result: Object relations for a robot's 3D scene graph. Geometry alone now finds 
 summary: Final-year project. A Unitree Go2 builds an open-vocabulary 3D scene graph from RGB-D video, keeps it current when people move things between visits, and navigates to objects named in plain language. Developed in Isaac Sim, now navigating with Nav2 and moving to the real Go2 with a Jetson and a ZED 2i. My part is the relations between objects, their evaluation, and navigation from the graph.
 category: robotics
 period: 2026 - present
-role: Object relations, relation updates and their evaluation; navigation from the scene graph to the Go2, including the C++ node that sends scene-graph targets to Nav2.
+role: Object relations, relation updates and their evaluation; room exploration and navigation from the scene graph to the Go2, including the C++ node that sends scene-graph targets to Nav2.
 team: "Team of four, University of Moratuwa. Supervisor: Dr. Peshala Jayasekara; co-supervisors: Prof. Ranga Rodrigo and Deepana Ishtaweera"
 stack: [Python, C++, ROS 2 Humble, rclcpp, rclpy, tf2, Nav2, gtest, colcon, Open3D, PyTorch, Isaac Sim, Unitree Go2, NVIDIA Jetson]
 metrics:
@@ -35,6 +35,13 @@ order: 1
 A robot told to "go to the cup on the table" needs more than a list of object names. It needs to know which objects support, contain or hang on which others, and it needs that knowledge to stay correct when someone moves the table while the robot is away.
 
 Our pipeline turns RGB video into a 3D scene graph: monocular depth, DROID-SLAM poses, panoptic segmentation, open-vocabulary naming and multi-view fusion. When I joined the relations work, every edge in the graph came from one DoVSG-style rule set (`on`, `inside`, `belongs`, `next to`), and the task planner ignored relation types entirely.
+
+<video data-loop muted loop playsinline preload="none" poster="/media/sg-object-names-poster.jpg" aria-label="Replica room_0 side by side: object names predicted by our pipeline on the left, Replica ground truth on the right">
+  <source src="/media/sg-object-names.webm" type="video/webm" />
+  <source src="/media/sg-object-names.mp4" type="video/mp4" />
+</video>
+
+*Object names from our pipeline (left) next to Replica's ground truth (right), played at 2.5x. Green boxes are names scored correct. Orange are names scored wrong, such as "pillow" where the label says "cushion". Perception is my teammates' work; my relations are computed on the objects it finds.*
 
 ## From simulation to the real Go2
 
@@ -97,6 +104,13 @@ When the graph holds the relation the user refers to, the right-object rate rise
 
 **Changes between visits.** On Infinigen scenes where objects are moved, removed or taken away in groups, I compared our updates with a DoVSG baseline. The finding was uncomfortable and useful: most changed objects were never detected in the first place, so perception, not relation logic, limits update accuracy today.
 
+<video data-loop muted loop playsinline preload="none" poster="/media/sg-dynamic-room-poster.jpg" aria-label="Generated living room filmed on two passes. Books appear on the TV stand in the second pass; ground-truth object boxes are drawn below each view">
+  <source src="/media/sg-dynamic-room.webm" type="video/webm" />
+  <source src="/media/sg-dynamic-room.mp4" type="video/mp4" />
+</video>
+
+*One of our generated test rooms, filmed twice along nearly the same route. The books on the TV stand arrived between the passes, while the camera looked elsewhere. Below each view is the ground truth; red boxes mark objects that change during the recording.*
+
 ![Infinigen scene before and after a group of objects is removed](../../assets/p/infinigen_group_remove.jpg)
 
 ## Navigation from the scene graph: the first test
@@ -138,6 +152,33 @@ The pose source matters. The follower read the simulator's true pose, so this ru
 - The simulated ZED cut away everything within 1 m, USD's default near plane, so I set it to 0.05 m.
 
 **What this run exposed:** a map built from estimated depth missed an obstacle and the robot got stuck. Nav2's local costmap, fed by live LiDAR, now covers that case.
+
+### Inside a Replica scan
+
+The same planner and follower also run inside the Replica room the scene graph was built from. A teammate aligned the scan with the simulator and recorded this run. Here the goal is the graph's painting node, given directly instead of through the language model.
+
+<video data-loop muted loop playsinline preload="none" poster="/media/sg-go2-painting-poster.jpg" aria-label="Go2 onboard camera in Replica room_2 beside a top-down map; the robot follows an A* plan around the table to the painting">
+  <source src="/media/sg-go2-painting.webm" type="video/webm" />
+  <source src="/media/sg-go2-painting.mp4" type="video/mp4" />
+</video>
+
+*Left, the Go2's onboard camera at 4x. Right, the A\* plan (blue) and the walked path (red). The plan was 5.55 m, the robot walked 6.93 m, strayed at most 0.66 m from the plan, and stopped 0.72 m from the painting's centre. Pose is again the simulator's ground truth.*
+
+## Exploring a room it has never seen
+
+The runs above start from a finished map. I also wrote a frontier explorer, so the first mapping run needs no human driver:
+
+- **Grid:** each round adds the new depth frames to a 2D log-odds grid of unknown, free and occupied cells.
+- **Viewpoints:** edges between free and unknown space are grouped, and each group gets the reachable viewpoint whose camera view covers most of it.
+- **Order:** an open travelling-salesman tour over the viewpoints, costed by walking and turning time as in FUEL. The robot walks to the first one only, then plans again.
+- **Quality pass:** once no frontier is left, it goes back for surfaces it has only seen from far away, because the offline mapping needs close views to name objects.
+
+<video data-loop muted loop playsinline preload="none" poster="/media/sg-exploration-poster.jpg" aria-label="Top-down exploration map of Replica room_0 over ten planning rounds, with the tour and the path to the next viewpoint">
+  <source src="/media/sg-exploration.webm" type="video/webm" />
+  <source src="/media/sg-exploration.mp4" type="video/mp4" />
+</video>
+
+*Ten planning rounds in Replica room_0 in Isaac Sim, one per second. White is free, grey unknown, blue seen up close, black seen only from far away, and orange the targets of the current round.*
 
 ## scene_graph_nav: the C++ bridge to Nav2
 
@@ -197,4 +238,4 @@ Mapping is offline today. These are the measured costs on the department server 
 - Report path error and task success with Nav2 and estimated pose, against the ground-truth A\* run.
 - Show the full loop on the Go2: a relation-grounded goal, a stale object, a recheck.
 
-Team project. The perception and fusion pipeline, dynamic-update core and Infinigen tooling belong to my teammates; the relation rules, update rules, their evaluations, the navigation planner and follower, and `scene_graph_nav` are mine.
+Team project. The perception and fusion pipeline, dynamic-update core and Infinigen tooling belong to my teammates; the relation rules, update rules, their evaluations, the navigation planner and follower, the explorer, and `scene_graph_nav` are mine.

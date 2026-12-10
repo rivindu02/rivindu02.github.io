@@ -53,7 +53,8 @@ Isaac Sim needs far more GPU than a laptop has. It runs headless in Docker on th
 ## Environments
 
 - **Warehouse and office:** the stock scenes, now loading offline, used for the navigation runs on the [project page](/projects/scene-graph-navigation).
-- **3RScan:** I converted real-world `.obj` RGB-D scans to `.usd` and generated collision geometry so the Go2 walks on the scanned floors instead of falling through them. Without bounding boxes in tight hallways, the scans' jagged edges and missing ceilings made walking and visuals poor, so the next step is the more complete Replica scenes.
+- **3RScan:** I converted real-world `.obj` RGB-D scans to `.usd` and generated collision geometry so the Go2 walks on the scanned floors instead of falling through them. Without bounding boxes in tight hallways, the scans' jagged edges and missing ceilings made walking and visuals poor, so the project moved to the more complete Replica scenes.
+- **Replica:** added with a teammate, who aligned the scans with the simulator. The Go2 now walks inside the same room scans our scene graphs are built from, so a target in the graph is a real place in the simulator. Both the walk to a painting and the exploration run on the [project page](/projects/scene-graph-navigation#inside-a-replica-scan) use it.
 
 <video data-loop muted loop playsinline preload="none" poster="/media/isaac-demo2-poster.jpg" aria-label="Upstream demo from Zhefan Xu's isaac-go2-ros2: a second Go2 run in Isaac Sim">
   <source src="/media/isaac-demo2.mp4" type="video/mp4" />
