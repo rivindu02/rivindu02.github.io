@@ -1,10 +1,10 @@
 ---
 title: Scene-graph navigation with dynamic sensing
 result: Object relations for a robot's 3D scene graph. Geometry alone now finds the right support parent for 84.4% of 539 labelled objects, ahead of a learned 2D model.
-summary: Final-year project. A Unitree Go2 builds an open-vocabulary 3D scene graph from RGB-D video, keeps it current when people move things between visits, and navigates to objects named in plain language. Developed in Isaac Sim, now navigating with Nav2 and moving to the real Go2 with a Jetson and a ZED 2i. My part is the relations between objects, their evaluation, and navigation from the graph.
+summary: Final-year project. A Unitree Go2 builds an open-vocabulary 3D scene graph from RGB-D video, keeps it current when people move things between visits, and navigates to objects named in plain language. Developed in Isaac Sim, now navigating with Nav2 and moving to the real Go2 with a Jetson and a ZED 2i. My part is the relations between objects, their evaluation, and the robot side, from exploration and Nav2 navigation to searching for objects that have moved.
 category: robotics
 period: 2026 - present
-role: Object relations, relation updates and their evaluation; room exploration and navigation from the scene graph to the Go2, including the C++ node that sends scene-graph targets to Nav2.
+role: Object relations, relation updates and their evaluation; room exploration, object search and navigation from the scene graph to the Go2, including the C++ node that sends scene-graph targets to Nav2.
 team: "Team of four, University of Moratuwa. Supervisor: Dr. Peshala Jayasekara; co-supervisors: Prof. Ranga Rodrigo and Deepana Ishtaweera"
 stack: [Python, C++, ROS 2 Humble, rclcpp, rclpy, tf2, Nav2, gtest, colcon, Open3D, PyTorch, Isaac Sim, Unitree Go2, NVIDIA Jetson]
 metrics:
@@ -47,10 +47,18 @@ Our pipeline turns RGB video into a 3D scene graph: monocular depth, DROID-SLAM 
 
 Everything below was built and tested in simulation and on recorded scans first. The team is now moving it to the real robot:
 
-- **Platform:** Unitree Go2 with an NVIDIA Jetson on board, a ZED 2i RGB-D camera and the Go2's LiDAR, all on ROS 2 Humble.
+- **Platform:** Unitree Go2 Air with an NVIDIA Jetson Orin Nano, a ZED 2i RGB-D camera and the Go2's LiDAR.
+- **Where the robot is today:** it walks and poses from Unitree's phone app, and the Jetson is set up. The ROS 2 link, `go2_ros2_sdk` over WebRTC, is installed but not yet tested on the robot, so every autonomous run on this page is in simulation.
 - **Sensing on hardware already works:** ZED 2i recordings captured on a Jetson have been mapped to a 1 cm voxel map and relocalised offline ([ZED 2i mapping check](/projects/zed-mapping)).
 - **Navigation now runs on Nav2.** My A\* planner and waypoint follower (below) were the first end-to-end test. The scene-graph target is now a Nav2 goal, so localisation, costmaps, recovery behaviours and obstacle avoidance come from a stack built for them. The bridge between the two is my C++ node, [`scene_graph_nav`](#scene_graph_nav-the-c-bridge-to-nav2).
 - **Final demonstration:** natural-language commands in a lab where objects are moved between runs, scored on task success rate and completion time against a static-map baseline.
+
+<video data-loop muted loop playsinline preload="none" poster="/media/go2-real-poster.jpg" aria-label="The team's real Unitree Go2 waving a front leg, lying down, standing up and stretching on a tiled floor">
+  <source src="/media/go2-real.webm" type="video/webm" />
+  <source src="/media/go2-real.mp4" type="video/mp4" />
+</video>
+
+*The real Go2 at the RoboticGen workspace, played at 1.3x. A teammate's setup, driven by hand from the Unitree app: this shows the hardware, not our navigation.*
 
 ## What I built
 
@@ -151,7 +159,7 @@ The pose source matters. The follower read the simulator's true pose, so this ru
 - Foxglove lagged 10 to 15 s behind, so I published lighter copies of the LiDAR and depth topics.
 - The simulated ZED cut away everything within 1 m, USD's default near plane, so I set it to 0.05 m.
 
-**What this run exposed:** a map built from estimated depth missed an obstacle and the robot got stuck. Nav2's local costmap, fed by live LiDAR, now covers that case.
+**What this run exposed:** a map built from estimated depth missed an obstacle and the robot got stuck. Nav2's costmaps, fed by live depth, now cover that case.
 
 ### Inside a Replica scan
 
@@ -219,6 +227,50 @@ GitHub Actions builds and tests both packages on every push with `ros-tooling/se
 
 The simulator itself, its remote setup and its environments are on the [Isaac Sim page](/projects/isaac-go2-ros2).
 
+## Nav2 on a legged robot with one forward camera
+
+The A\* follower plans once on the stored map and walks it blind. Nav2 replans every second with live depth, which matters as soon as something stands where the map says floor.
+
+<video data-loop muted loop playsinline preload="none" poster="/media/sg-nav2-vs-astar-poster.jpg" aria-label="Three routes past a basket that is not in the map: the A* follower hits it each time, Nav2 walks around it to the goal">
+  <source src="/media/sg-nav2-vs-astar.webm" type="video/webm" />
+  <source src="/media/sg-nav2-vs-astar.mp4" type="video/mp4" />
+</video>
+
+*Three routes recorded in Isaac Sim, with a basket that is not in the stored map. The A\* follower (blue) walks into it on all three. Nav2 (orange) goes around it and reaches the goal.*
+
+The stock setup did not suit this robot, so I changed it:
+
+- **Voxel layer instead of a 2D obstacle layer.** With one value per cell, a depth ray passing over a low basket erases it. With 16 levels of 5 cm, only the height of the ray is cleared and the basket stays.
+- **The robot's real shape.** A 0.72 x 0.38 m footprint instead of a circle.
+- **No costmap clearing as a recovery.** The only camera faces forward, so whatever is cleared behind the robot cannot be seen again. Recoveries are spin, wait and back up.
+- **Controllers:** NavFn replanning at 1 Hz, regulated pure pursuit at 10 Hz, and a velocity smoother in front of the walking policy.
+
+Pose in these runs is the simulator's ground truth.
+
+## Searching when the object is not where memory says
+
+A scene graph is a memory, and things move between visits. When the Go2 arrives and the vase is gone, it should look for it.
+
+<video data-loop muted loop playsinline preload="none" poster="/media/sg-vase-search-poster.jpg" aria-label="Go2 onboard view and map: it walks to where the vase was, looks around, sees the vase on the floor elsewhere, and walks to it">
+  <source src="/media/sg-vase-search.webm" type="video/webm" />
+  <source src="/media/sg-vase-search.mp4" type="video/mp4" />
+</video>
+
+*One recorded run in Isaac Sim, Replica room_0. Memory puts the vase on the sideboard (red). The robot looks around, sees it on the floor, walks to it and saves the new position (green).*
+
+- **Where to look next.** The language-model planner picks from the updated memory, with searched places left out. If it has nothing new, the robot takes the nearest unsearched object, and after that it explores.
+- **Is it the target?** Every detection has to pass two tests: its name must beat the other classes in the scene, and it must look more like the remembered object than like any other object in memory. A weak match gets a second look from 1.5 m.
+- **What counts as searched.** A place is ticked off only if its centre was visible in depth within 3 m and at least 4 of 8 floor points around it were seen. Hidden areas stay open.
+- **From pixel to goal.** The target's position comes from the median depth of its detection box, taken through the camera, robot and simulator frames into the scene graph's frame.
+
+### Updating the memory during the search
+
+After every place, the new frames go to the team's change detection, and the next place is planned on the updated graph. I connected it to the search and tightened its decisions: an object is removed only when the evidence is clear, and one is added only after at least four detections.
+
+I also made it faster. On one search run before and one after, with the same object layout, the wait for the new map after the last camera frame fell from **97 s to 18 s**, and the whole update step from 147 s to 50 s. Both were measured with the earlier CLIP-based setup and have not been repeated on the current one.
+
+**Testing it.** A script restarts the simulator, moves objects, checks that each move really happened, gives the command and compares the result with the true position. The success rate will go here once the test has been run on the current map. Known problems so far: the robot can get stuck turning near furniture, some names in the map are wrong, and some removed objects are missed.
+
 ## Timing
 
 Mapping is offline today. These are the measured costs on the department server (Quadro RTX 5000), for 200-frame Replica scenes:
@@ -235,7 +287,7 @@ Mapping is offline today. These are the measured costs on the department server 
 
 - Check the local-top threshold on held-out scans. It was chosen from two values on the same 60 scans.
 - Raise recall for wall-mounted objects, the main source of grounding misses.
-- Report path error and task success with Nav2 and estimated pose, against the ground-truth A\* run.
+- Report search success on the current map, then path error and task success with estimated pose instead of the simulator's.
 - Show the full loop on the Go2: a relation-grounded goal, a stale object, a recheck.
 
-Team project. The perception and fusion pipeline, dynamic-update core and Infinigen tooling belong to my teammates; the relation rules, update rules, their evaluations, the navigation planner and follower, the explorer, and `scene_graph_nav` are mine.
+Team project. The perception and fusion pipeline, dynamic-update core and Infinigen tooling belong to my teammates; the relation rules, update rules, their evaluations, the navigation planner and follower, the explorer, the Nav2 setup, the object search, and `scene_graph_nav` are mine.
