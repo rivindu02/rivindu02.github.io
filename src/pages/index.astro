@@ -91,7 +91,7 @@ const interests = [
   <section class="wrap section selected" aria-labelledby="selected-title">
     <h2 id="selected-title">Selected work</h2>
     <div class="grid">
-      {selected.map((p, i) => <ProjectCard project={p} size={i < 2 ? 'large' : 'small'} />)}
+      {selected.map((p, i) => <ProjectCard project={p} size={selected.length % 3 && i < 2 ? 'large' : 'small'} />)}
     </div>
   </section>
 
