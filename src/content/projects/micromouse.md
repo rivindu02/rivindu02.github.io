@@ -17,7 +17,7 @@ video:
   name: mm-finals
   alt: The micromouse running the maze at the Robofest 2025 finals, shown at three times speed.
 featured: true
-order: 4
+order: 5
 ---
 
 ## The problem

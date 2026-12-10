@@ -16,9 +16,8 @@ metrics:
 repo: https://github.com/rivindu02/isaac-go2-ros2
 cover: ../../assets/p/fyp-nav-warehouse-map.jpg
 coverAlt: Left, the Go2's ZED 2i view in the Isaac Sim warehouse. Right, the 5 cm voxel map built from the run, 448,472 occupied voxels.
-featured: true
 partOf: scene-graph-navigation
-order: 6
+order: 7
 ---
 
 ## What it is

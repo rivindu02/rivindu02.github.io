@@ -16,8 +16,7 @@ metrics:
 repo: https://github.com/rivindu02/shortcut-sleuth
 cover: ../../assets/p/sleuth-lab.png
 coverAlt: The background lab. A circle on a conflicting background is classified as a circle by the CNN and as a square by the ViT.
-featured: true
-order: 5
+order: 8
 ---
 
 ## The question

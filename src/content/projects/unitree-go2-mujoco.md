@@ -16,7 +16,7 @@ cover: ../../assets/p/mujoco-bridge.svg
 coverAlt: Data flow of the bridge. MuJoCo publishes LiDAR points, IMU and clock to ROS 2; KISS-ICP builds a map shown in RViz; teleoperation sends velocity commands on cmd_vel.
 featured: true
 partOf: scene-graph-navigation
-order: 3
+order: 6
 ---
 
 ## The problem

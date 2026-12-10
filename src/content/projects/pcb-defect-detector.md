@@ -20,7 +20,7 @@ links:
 cover: ../../assets/p/pcb-cover.jpg
 coverAlt: A circuit board with a bent pin. The left half is the photo; the right half is the model's heatmap, brightest on the bent pin.
 featured: true
-order: 7
+order: 3
 ---
 
 ## The problem
