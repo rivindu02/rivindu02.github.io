@@ -80,12 +80,7 @@ const nav = [
     <header class="top">
       <div class="wrap top-inner">
         <a class="brand" href="/">
-          <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-            <rect width="32" height="32" rx="7" fill="var(--accent)"></rect>
-            <ellipse cx="16" cy="16" rx="11.4" ry="6.1" transform="rotate(-35 16 16)" fill="none" stroke="var(--accent-ink)" stroke-width="2"></ellipse>
-            <path d="M16 10.2 L20 20.6 L16 18.2 L12 20.6 Z" transform="rotate(55 16 16)" fill="var(--accent-ink)"></path>
-          </svg>
-          <span class="brand-name">{site.name}</span>
+          {site.name}
         </a>
         <nav aria-label="Main">
           <ul>
@@ -203,20 +198,8 @@ const nav = [
   .brand {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
     text-decoration: none;
     font-weight: 600;
-  }
-
-  .brand-mark {
-    flex: none;
-    transition: transform 0.4s var(--ease);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .brand:hover .brand-mark {
-      transform: rotate(-12deg);
-    }
   }
 
   nav ul {
@@ -264,13 +247,18 @@ const nav = [
   }
 
   @media (max-width: 560px) {
-    .brand-name {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
+    .brand {
+      font-size: 0.9rem;
+      line-height: 1.2;
+    }
+
+    nav ul {
+      gap: 0;
+    }
+
+    nav a {
+      padding-inline: 0.45rem;
+      font-size: 0.88rem;
     }
   }
 
